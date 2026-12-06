@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 
 import {
-  Languages,
   Layers,
   Keyboard,
   ListChecks,
@@ -86,12 +85,6 @@ const modes = [
     title: 'Диктант',
     description: 'Слушай и записывай на польском',
     icon: Headphones
-  },
-  {
-    id: 'listening-translation',
-    title: 'Понимание на слух',
-    description: 'Слушай и переводи на русский',
-    icon: Languages
   }
 ] as const;
 

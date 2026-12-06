@@ -1,0 +1,909 @@
+import { useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  RotateCcw,
+  ChartNoAxesColumn,
+  BookOpen,
+  CheckCircle,
+  XCircle,
+  X,
+} from "lucide-react";
+import { correctField, importGrammar } from "../grammar";
+import type { GrammarData, Topic, Exercise } from "../grammar";
+import "../Grammar.css";
+import RuleContent from "./RuleContent";
+type Item = { topic: Topic; exercise: Exercise };
+type View =
+  | "home"
+  | "group"
+  | "topic"
+  | "setup"
+  | "manage"
+  | "errors"
+  | "stats"
+  | "rule"
+  | "edit";
+const key = (i: Item) => i.topic.id + "\0" + i.exercise.id;
+export default function Grammar({
+  data,
+  onChange,
+}: {
+  data: GrammarData;
+  onChange: (data: GrammarData) => void;
+}) {
+  const [view, setView] = useState<View>("home");
+  const [group, setGroup] = useState("");
+  const [topicId, setTopicId] = useState("");
+  const [tab, setTab] = useState("theory");
+  const [text, setText] = useState("");
+  const [message, setMessage] = useState("");
+  const [session, setSession] = useState<Item[]>([]);
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<string[]>([]);
+  const [checked, setChecked] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [score, setScore] = useState(0);
+  const [missed, setMissed] = useState<Item[]>([]);
+  const [active, setActive] = useState(0);
+  const [limit, setLimit] = useState(20);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [onlyErrors, setOnlyErrors] = useState(false);
+  const [hide, setHide] = useState(true);
+  const [ruleTitle, setRuleTitle] = useState("");
+  const [ruleText, setRuleText] = useState("");
+  const [preview, setPreview] = useState<GrammarData | null>(null);
+  const [ruleIndex, setRuleIndex] = useState(-1);
+  const [rulePreview, setRulePreview] = useState(false);
+  const [ruleMenu, setRuleMenu] = useState(false);
+  const topic = data.topics.find((t) => t.id === topicId);
+  const all = data.topics.flatMap((t) =>
+    t.exercises.map((exercise) => ({ topic: t, exercise })),
+  );
+  const current = session[index];
+  const latest = new Map(
+    data.attempts.map((a) => [a.topicId + "\0" + a.exerciseId, a]),
+  );
+  const errors = all.filter((i) => latest.get(key(i))?.correct === false);
+  const pool = (onlyErrors ? errors : all).filter((i) =>
+    selected.includes(i.topic.id),
+  );
+  function start(items: Item[]) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    const s = copy.slice(0, limit || copy.length);
+    if (!s.length) return;
+    setSession(s);
+    setIndex(0);
+    setAnswers(s[0].exercise.fields.map(() => ""));
+    setActive(0);
+    setChecked(false);
+    setFinished(false);
+    setScore(0);
+    setMissed([]);
+  }
+  function check(skip = false) {
+    if (checked || !current) return;
+    const correct =
+      !skip &&
+      current.exercise.fields.every((f, i) =>
+        correctField(f, answers[i] ?? ""),
+      );
+    const submitted = skip ? answers.map(() => "") : [...answers];
+    setAnswers(submitted);
+    onChange({
+      ...data,
+      attempts: [
+        ...data.attempts,
+        {
+          topicId: current.topic.id,
+          exerciseId: current.exercise.id,
+          answers: submitted,
+          correct,
+          date: Date.now(),
+          tags: current.exercise.tags,
+        },
+      ],
+    });
+    setChecked(true);
+    if (correct) setScore((s) => s + 1);
+    else setMissed((m) => [...m, current]);
+  }
+  function next() {
+    if (index + 1 >= session.length) {
+      setFinished(true);
+      return;
+    }
+    setIndex(index + 1);
+    setAnswers(session[index + 1].exercise.fields.map(() => ""));
+    setActive(0);
+    setChecked(false);
+  }
+  function setup(ids: string[], err = false) {
+    setSelected(ids);
+    setOnlyErrors(err);
+    setView("setup");
+  }
+  function inspect(value: string) {
+    setPreview(null);
+    try {
+      setPreview(importGrammar(value, data));
+      setMessage("Формат проверен. Подтверди импорт.");
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Ошибка импорта");
+    }
+  }
+  function back() {
+    setView(view === "topic" ? "group" : "home");
+    setMessage("");
+    setPreview(null);
+  }
+  const stats = (t: Topic) => {
+    const items = all.filter((i) => i.topic.id === t.id);
+    return items.filter((i) => latest.get(key(i))?.correct).length;
+  };
+  const heading = (title: string) => (
+    <div className="g-heading">
+      <button className="icon-button" aria-label="Назад" onClick={back}>
+        <ChevronLeft />
+      </button>
+      <h2>{title}</h2>
+    </div>
+  );
+  const row = (title: string, sub: string, action: () => void) => (
+    <button className="g-row" onClick={action}>
+      <span>
+        <strong>{title}</strong>
+        <small>{sub}</small>
+      </span>
+      <ChevronRight size={19} />
+    </button>
+  );
+  const errorList = (items: Item[]) =>
+    items.length ? (
+      items.map((i) => (
+        <article className="tip-card" key={key(i)}>
+          <strong>{i.exercise.question}</strong>
+          <p className="grammar-bad">
+            Твой ответ: {latest.get(key(i))?.answers.join(" / ") || "—"}
+          </p>
+          <p className="grammar-good">
+            Правильно:{" "}
+            {i.exercise.fields.map((f) => f.answers.join(" / ")).join("; ")}
+          </p>
+          <p>{i.exercise.explanation}</p>
+        </article>
+      ))
+    ) : (
+      <p className="g-empty">Нет ошибок к повторению.</p>
+    );
+  if (finished)
+    return (
+      <div className="page grammar-page">
+        <section className="tip-card g-result">
+          <CheckCircle size={42} />
+          <h2>Тренировка завершена</h2>
+          <strong className="g-score">
+            {Math.round((score / session.length) * 100)}%
+          </strong>
+          <p>
+            {score} правильно · {session.length - score} ошибок
+          </p>
+          {missed.length > 0 && (
+            <button className="primary-button" onClick={() => start(missed)}>
+              Повторить ошибки
+            </button>
+          )}
+          <button
+            className="secondary-button"
+            onClick={() => {
+              setFinished(false);
+              setSession([]);
+              setView("home");
+            }}
+          >
+            К грамматике
+          </button>
+        </section>
+      </div>
+    );
+  if (current) {
+    const good = current.exercise.fields.every((f, i) =>
+      correctField(f, answers[i] ?? ""),
+    );
+    return (
+      <div className="page grammar-page g-training">
+        <div className="g-heading">
+          <button
+            className="icon-button"
+            aria-label="Закрыть"
+            onClick={() => {
+              if (
+                confirm("Завершить тренировку? Проверенные ответы сохранены.")
+              )
+                setSession([]);
+            }}
+          >
+            <X />
+          </button>
+          <span>
+            {index + 1} из {session.length}
+          </span>
+          <span>
+            {Math.round(((index + Number(checked)) / session.length) * 100)}%
+          </span>
+        </div>
+        <div className="g-track">
+          <div
+            style={{
+              width: `${((index + Number(checked)) / session.length) * 100}%`,
+            }}
+          />
+        </div>
+        <p className="g-kicker">
+          {hide && !checked ? "ГРАММАТИЧЕСКАЯ ПРАКТИКА" : current.topic.title}
+        </p>
+        <section className="tip-card g-question">
+          <p className="muted">
+            {current.exercise.type === "correction"
+              ? "Исправь ошибку"
+              : current.exercise.type === "translation"
+                ? "Переведи"
+                : current.exercise.type === "choice"
+                  ? "Выбери ответ"
+                  : "Поставь в правильную форму"}
+          </p>
+          <h2>{current.exercise.question}</h2>
+          {current.exercise.translation && (
+            <p className="muted">{current.exercise.translation}</p>
+          )}
+        </section>
+        <form
+          className="g-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!checked && !answers.some((a) => !a.trim())) check();
+          }}
+        >
+          {current.exercise.fields.map((f, i) => (
+            <label key={i}>
+              {f.hint && <span>{f.hint}</span>}
+              {current.exercise.options ? (
+                <select
+                  className="field"
+                  disabled={checked}
+                  value={answers[i]}
+                  onChange={(e) =>
+                    setAnswers((a) =>
+                      a.map((v, j) => (j === i ? e.target.value : v)),
+                    )
+                  }
+                >
+                  <option value="">Выбери ответ</option>
+                  {current.exercise.options.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  className={
+                    "field " +
+                    (checked
+                      ? correctField(f, answers[i])
+                        ? "g-valid"
+                        : "g-invalid"
+                      : "")
+                  }
+                  placeholder="Введи ответ…"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  disabled={checked}
+                  value={answers[i]}
+                  onFocus={() => setActive(i)}
+                  onChange={(e) =>
+                    setAnswers((a) =>
+                      a.map((v, j) => (j === i ? e.target.value : v)),
+                    )
+                  }
+                />
+              )}{" "}
+            </label>
+          ))}
+          {!current.exercise.options && !checked && (
+            <div className="g-keyboard">
+              {Array.from("ąćęłńóśźż").map((l) => (
+                <button
+                  type="button"
+                  key={l}
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() =>
+                    setAnswers((a) =>
+                      a.map((v, i) => (i === active ? v + l : v)),
+                    )
+                  }
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          )}
+          {checked ? (
+            <>
+              <section
+                className={"g-feedback " + (good ? "g-ok" : "g-no")}
+                role="status"
+              >
+                <h3>
+                  {good ? <CheckCircle size={21} /> : <XCircle size={21} />}{" "}
+                  {good ? "Правильно!" : "Есть ошибки"}
+                </h3>
+                {current.exercise.fields.map((f, i) => (
+                  <div key={i}>
+                    {!correctField(f, answers[i]) && (
+                      <p>Твой ответ: {answers[i] || "—"}</p>
+                    )}
+                    <span className="g-answer-label">Правильный ответ</span>
+                    <strong className="grammar-good">
+                      {f.answers.join(" / ")}
+                    </strong>
+                  </div>
+                ))}
+                {current.exercise.explanation && (
+                  <p className="g-explanation">
+                    {current.exercise.explanation}
+                  </p>
+                )}
+              </section>
+              <button type="button" className="primary-button" onClick={next}>
+                Далее
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="primary-button"
+                disabled={answers.some((a) => !a.trim())}
+              >
+                Проверить
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => check(true)}
+              >
+                Не знаю ответ
+              </button>
+            </>
+          )}
+        </form>
+      </div>
+    );
+  }
+  if (view === "setup")
+    return (
+      <div className="page grammar-page">
+        {heading("Настройки практики")}
+        <section className="tip-card">
+          <h3>Темы</h3>
+          {data.topics.map((t) => (
+            <label className="g-check" key={t.id}>
+              <input
+                type="checkbox"
+                checked={selected.includes(t.id)}
+                onChange={(e) =>
+                  setSelected((s) =>
+                    e.target.checked
+                      ? [...s, t.id]
+                      : s.filter((id) => id !== t.id),
+                  )
+                }
+              />
+              {t.title}
+            </label>
+          ))}
+          <label>
+            Количество заданий
+            <select
+              className="field"
+              value={limit}
+              onChange={(e) => setLimit(Number(e.target.value))}
+            >
+              {[10, 20, 50, 0].map((n) => (
+                <option value={n} key={n}>
+                  {n || "Все"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="g-check">
+            <input
+              type="checkbox"
+              checked={hide}
+              onChange={(e) => setHide(e.target.checked)}
+            />
+            Скрывать название темы
+          </label>
+          <label className="g-check">
+            <input
+              type="checkbox"
+              checked={onlyErrors}
+              onChange={(e) => setOnlyErrors(e.target.checked)}
+            />
+            Только ошибки
+          </label>
+          <button
+            className="primary-button"
+            disabled={!pool.length}
+            onClick={() => start(pool)}
+          >
+            Начать · {Math.min(pool.length, limit || pool.length)}
+          </button>
+        </section>
+      </div>
+    );
+  if (view === "manage")
+    return (
+      <div className="page grammar-page">
+        {heading("Материалы")}
+        <section className="tip-card">
+          <h3>Импорт материалов</h3>
+          <p className="muted">
+            Добавь правила и упражнения из JSON-файла. Существующий прогресс
+            сохраняется.
+          </p>
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f)
+                try {
+                  const value = await f.text();
+                  setText(value);
+                  inspect(value);
+                } catch {
+                  setMessage("Не удалось прочитать файл");
+                }
+            }}
+          />
+          <textarea
+            className="field"
+            rows={5}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setPreview(null);
+            }}
+            placeholder="Или вставь JSON"
+          />
+          <button
+            className="secondary-button"
+            disabled={!text.trim()}
+            onClick={() => inspect(text)}
+          >
+            Проверить файл
+          </button>
+          {message && <p role="status">{message}</p>}
+          {preview && (
+            <>
+              <p>
+                Новых тем: {preview.topics.length - data.topics.length}. Новых
+                заданий:{" "}
+                {preview.topics.reduce((n, t) => n + t.exercises.length, 0) -
+                  all.length}
+                .
+              </p>
+              <button
+                className="primary-button"
+                onClick={() => {
+                  try {
+                    onChange(importGrammar(text, data));
+                    setPreview(null);
+                    setText("");
+                    setMessage("Импорт завершен");
+                  } catch (e) {
+                    setMessage(String(e));
+                  }
+                }}
+              >
+                Подтвердить импорт
+              </button>
+            </>
+          )}
+        </section>
+      </div>
+    );
+  if (view === "errors")
+    return (
+      <div className="page grammar-page">
+        {heading("Мои ошибки")}
+        <button
+          className="primary-button"
+          disabled={!errors.length}
+          onClick={() =>
+            setup(
+              data.topics.map((t) => t.id),
+              true,
+            )
+          }
+        >
+          Повторить ошибки · {errors.length}
+        </button>
+        {errorList(errors)}
+      </div>
+    );
+  if (view === "stats")
+    return (
+      <div className="page grammar-page">
+        {heading("Прогресс грамматики")}
+        <section className="tip-card">
+          <h3>{data.attempts.length} ответов</h3>
+          <p>
+            Точность:{" "}
+            {data.attempts.length
+              ? Math.round(
+                  (data.attempts.filter((a) => a.correct).length /
+                    data.attempts.length) *
+                    100,
+                )
+              : 0}
+            %
+          </p>
+        </section>
+        {data.topics.map((t) => (
+          <section className="tip-card" key={t.id}>
+            <strong>{t.title}</strong>
+            <p>
+              {stats(t)} из {t.exercises.length} — последний ответ верный
+            </p>
+            <div className="g-track">
+              <div
+                style={{
+                  width: `${t.exercises.length ? (stats(t) / t.exercises.length) * 100 : 0}%`,
+                }}
+              />
+            </div>
+          </section>
+        ))}
+      </div>
+    );
+  function editRule(i: number) {
+    setRuleIndex(i);
+    setRuleTitle(topic?.rules[i]?.title ?? "");
+    setRuleText(topic?.rules[i]?.content ?? "");
+    setRulePreview(false);
+    setRuleMenu(false);
+    setView("edit");
+  }
+  function saveRule() {
+    if (!topic || !ruleTitle.trim() || !ruleText.trim()) return;
+    const rules = [...topic.rules];
+    const rule = {
+      ...rules[ruleIndex],
+      title: ruleTitle.trim(),
+      content: ruleText,
+    };
+    const i = ruleIndex < 0 ? rules.length : ruleIndex;
+    rules[i] = rule;
+    onChange({
+      ...data,
+      topics: data.topics.map((t) => (t.id === topic.id ? { ...t, rules } : t)),
+    });
+    setRuleIndex(i);
+    setView("rule");
+  }
+  if (view === "edit" && topic)
+    return (
+      <div className="page grammar-page">
+        <div className="g-heading">
+          <button
+            className="icon-button"
+            aria-label="Назад"
+            onClick={() => {
+              if (confirm("Выйти без сохранения?"))
+                setView(ruleIndex < 0 ? "topic" : "rule");
+            }}
+          >
+            <ChevronLeft />
+          </button>
+          <h2>{ruleIndex < 0 ? "Новое правило" : "Редактирование"}</h2>
+        </div>
+        <section className="tip-card">
+          <label>
+            Название
+            <input
+              className="field"
+              value={ruleTitle}
+              onChange={(e) => setRuleTitle(e.target.value)}
+            />
+          </label>
+          <div className="g-tabs rule-tabs">
+            <button
+              className={!rulePreview ? "active" : ""}
+              onClick={() => setRulePreview(false)}
+            >
+              Редактор
+            </button>
+            <button
+              className={rulePreview ? "active" : ""}
+              onClick={() => setRulePreview(true)}
+            >
+              Предпросмотр
+            </button>
+          </div>
+          {rulePreview ? (
+            <RuleContent content={ruleText} />
+          ) : (
+            <>
+              <div className="rule-tools">
+                {[
+                  ["H", "## Заголовок"],
+                  ["B", "**Текст**"],
+                  ["I", "*Текст*"],
+                  ["•", "- Пункт"],
+                  ["▦", "| Род | Окончание |\n|---|---|\n| Женский | -ą |"],
+                ].map(([label, value]) => (
+                  <button
+                    key={label}
+                    className="secondary-button"
+                    onClick={() => setRuleText((t) => t + "\n\n" + value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <textarea
+                className="field rule-editor"
+                rows={12}
+                value={ruleText}
+                onChange={(e) => setRuleText(e.target.value)}
+                placeholder="Правило и примеры"
+              />
+            </>
+          )}
+          <button
+            className="primary-button"
+            disabled={!ruleTitle.trim() || !ruleText.trim()}
+            onClick={saveRule}
+          >
+            Сохранить
+          </button>
+        </section>
+      </div>
+    );
+  if (view === "rule" && topic && topic.rules[ruleIndex]) {
+    const r = topic.rules[ruleIndex];
+    return (
+      <div className="page grammar-page">
+        <div className="g-heading">
+          <button
+            className="icon-button"
+            aria-label="Назад"
+            onClick={() => {
+              setRuleMenu(false);
+              setView("topic");
+            }}
+          >
+            <ChevronLeft />
+          </button>
+          <h2>{topic.title}</h2>
+          <button
+            className="icon-button"
+            aria-label="Действия с правилом"
+            onClick={() => setRuleMenu((v) => !v)}
+          >
+            <Ellipsis />
+          </button>
+        </div>
+        {ruleMenu && (
+          <section className="g-list">
+            <button className="g-row" onClick={() => editRule(ruleIndex)}>
+              Редактировать
+            </button>
+            <button
+              className="g-row danger-text"
+              onClick={() => {
+                if (
+                  confirm(
+                    "Удалить это правило? Упражнения и прогресс останутся.",
+                  )
+                ) {
+                  onChange({
+                    ...data,
+                    topics: data.topics.map((t) =>
+                      t.id === topic.id
+                        ? {
+                            ...t,
+                            rules: t.rules.filter((_, i) => i !== ruleIndex),
+                          }
+                        : t,
+                    ),
+                  });
+                  setRuleMenu(false);
+                  setView("topic");
+                }
+              }}
+            >
+              Удалить
+            </button>
+          </section>
+        )}
+        <article className="tip-card grammar-rule">
+          <h2>{r.title}</h2>
+          <RuleContent content={r.content} />
+        </article>
+        <button
+          className="primary-button"
+          disabled={!topic.exercises.length}
+          onClick={() => setup([topic.id])}
+        >
+          Начать практику
+        </button>
+      </div>
+    );
+  }
+  if (view === "topic" && topic)
+    return (
+      <div className="page grammar-page">
+        {heading(topic.title)}
+        <p className="muted">
+          {stats(topic)} из {topic.exercises.length} заданий выполнено верно при
+          последней попытке
+        </p>
+        <div className="g-tabs">
+          {[
+            ["theory", "Теория"],
+            ["practice", "Практика"],
+            ["errors", "Ошибки"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              className={tab === id ? "active" : ""}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {tab === "theory" ? (
+          <>
+            <div className="section-heading">
+              <h3>Правила</h3>
+              <button className="text-button" onClick={() => editRule(-1)}>
+                + Добавить
+              </button>
+            </div>
+            {topic.rules.length ? (
+              <section className="g-list">
+                {topic.rules.map((r, i) => (
+                  <div key={i}>
+                    {row(
+                      r.title,
+                      `${r.content.trim().split(/\s+/).length} слов · теория`,
+                      () => {
+                        setRuleIndex(i);
+                        setRuleMenu(false);
+                        setView("rule");
+                      },
+                    )}
+                  </div>
+                ))}
+              </section>
+            ) : (
+              <p className="g-empty">Правил пока нет.</p>
+            )}
+          </>
+        ) : tab === "practice" ? (
+          <section className="tip-card">
+            <h3>{topic.exercises.length} заданий</h3>
+            <p className="muted">
+              Введи ответ и получи объяснение после проверки.
+            </p>
+            <button
+              className="primary-button"
+              disabled={!topic.exercises.length}
+              onClick={() => setup([topic.id])}
+            >
+              Начать практику
+            </button>
+          </section>
+        ) : (
+          errorList(errors.filter((i) => i.topic.id === topic.id))
+        )}
+      </div>
+    );
+  if (view === "group")
+    return (
+      <div className="page grammar-page">
+        {heading(group)}
+        <section className="g-list">
+          {data.topics
+            .filter((t) => t.group === group)
+            .map((t) => (
+              <div key={t.id}>
+                {row(
+                  t.title,
+                  `${t.exercises.length} заданий · ${stats(t)} верно`,
+                  () => {
+                    setTopicId(t.id);
+                    setTab("theory");
+                    setView("topic");
+                  },
+                )}
+              </div>
+            ))}
+        </section>
+      </div>
+    );
+  return (
+    <div className="page grammar-page">
+      <div className="section-heading">
+        <h2>Грамматика</h2>
+        <button
+          className="icon-button"
+          aria-label="Управление материалами"
+          onClick={() => setView("manage")}
+        >
+          <Ellipsis />
+        </button>
+      </div>
+      <button
+        className="g-hero"
+        disabled={!all.length}
+        onClick={() => setup(data.topics.map((t) => t.id))}
+      >
+        <small>ЕЖЕДНЕВНАЯ ПРАКТИКА</small>
+        <strong>Смешанная тренировка</strong>
+        <span>
+          Повтори изученные правила <ChevronRight size={18} />
+        </span>
+      </button>
+      <div className="g-shortcuts">
+        <button onClick={() => setView("errors")}>
+          <RotateCcw />
+          <strong>Мои ошибки</strong>
+          <small>{errors.length} к повторению</small>
+        </button>
+        <button onClick={() => setView("stats")}>
+          <ChartNoAxesColumn />
+          <strong>Прогресс</strong>
+          <small>По темам</small>
+        </button>
+      </div>
+      <h3>Грамматические темы</h3>
+      {data.topics.length ? (
+        <section className="g-list">
+          {[...new Set(data.topics.map((t) => t.group))].map((g) => (
+            <div key={g}>
+              {row(
+                g,
+                `${data.topics.filter((t) => t.group === g).length} тем`,
+                () => {
+                  setGroup(g);
+                  setView("group");
+                },
+              )}
+            </div>
+          ))}
+        </section>
+      ) : (
+        <section className="tip-card">
+          <BookOpen />
+          <p>Добавь первые материалы, чтобы начать обучение.</p>
+          <button
+            className="secondary-button"
+            onClick={() => setView("manage")}
+          >
+            Импортировать
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}

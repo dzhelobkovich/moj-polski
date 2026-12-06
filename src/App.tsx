@@ -1,3 +1,5 @@
+import Grammar from './pages/Grammar';
+import { emptyGrammar } from './grammar';
 
 import { useState } from 'react';
 
@@ -145,6 +147,8 @@ function App({data,onDataChange}:{data:AppData;onDataChange:(data:AppData)=>void
             }
           />
         )}
+
+        {page === 'grammar' && <Grammar data={data.grammar ?? emptyGrammar} onChange={grammar => setData(previous => ({...previous, grammar}))} />}
 
         {page === 'stats' && (
           <Statistics data={data}

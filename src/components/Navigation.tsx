@@ -1,6 +1,7 @@
 
 import {
   House,
+  GraduationCap,
   Layers,
   BookOpen,
   ChartNoAxesColumn
@@ -17,6 +18,7 @@ const items = [
   { id: 'home', label: 'Главная', icon: House },
   { id: 'learn', label: 'Учить', icon: Layers },
   { id: 'dictionary', label: 'Словарь', icon: BookOpen },
+  { id: 'grammar', label: 'Грамматика', icon: GraduationCap },
   { id: 'stats', label: 'Прогресс', icon: ChartNoAxesColumn }
 ] as const;
 

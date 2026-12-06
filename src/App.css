@@ -1,4 +1,3 @@
-
 /* Application layout */
 
 .app {
@@ -12,8 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(16px + env(safe-area-inset-top))
-    20px 14px;
+  padding: calc(16px + env(safe-area-inset-top)) 20px 14px;
 }
 
 .header h1 {
@@ -37,8 +35,7 @@
 }
 
 .content {
-  padding: 8px 18px
-    calc(100px + env(safe-area-inset-bottom));
+  padding: 8px 18px calc(100px + env(safe-area-inset-bottom));
 }
 
 .page {
@@ -260,10 +257,9 @@
 
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 
-  padding: 6px 5px
-    calc(7px + env(safe-area-inset-bottom));
+  padding: 6px 5px calc(7px + env(safe-area-inset-bottom));
 }
 
 .nav-item {
@@ -627,8 +623,7 @@
   background: var(--background);
   border-radius: 23px 23px 0 0;
 
-  padding: 10px 20px
-    calc(24px + env(safe-area-inset-bottom));
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
 
   animation: sheet-in 0.22s ease-out;
 }
@@ -755,7 +750,8 @@
 /* Interactions */
 
 button {
-  transition: background-color 0.15s,
+  transition:
+    background-color 0.15s,
     opacity 0.15s;
 }
 
@@ -815,7 +811,6 @@ button:active:not(:disabled) {
   }
 }
 
-
 /* Mobile interaction improvements */
 
 button,
@@ -848,4 +843,39 @@ input {
     font-size: 16px;
   }
 }
-.cloud-login{max-width:480px;margin:auto;padding:40px 24px;min-height:100dvh;background:var(--background);display:flex;flex-direction:column;gap:20px;justify-content:center}.cloud-login label{display:flex;flex-direction:column;gap:8px}.cloud-bar{max-width:480px;margin:auto;padding:8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;background:var(--background);color:var(--muted)}.cloud-bar button{border:0;background:var(--primary-light);color:var(--primary);padding:7px;border-radius:8px;font-size:12px}
+.cloud-login {
+  max-width: 480px;
+  margin: auto;
+  padding: 40px 24px;
+  min-height: 100dvh;
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: center;
+}
+.cloud-login label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cloud-bar {
+  max-width: 480px;
+  margin: auto;
+  padding: 8px 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  background: var(--background);
+  color: var(--muted);
+}
+.cloud-bar button {
+  border: 0;
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 7px;
+  border-radius: 8px;
+  font-size: 12px;
+}

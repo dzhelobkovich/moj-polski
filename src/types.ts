@@ -1,9 +1,11 @@
+import type { GrammarData } from './grammar';
 
 export type Page =
   | 'home'
   | 'learn'
   | 'dictionary'
-  | 'stats';
+  | 'stats'
+  | 'grammar';
 
 export type Direction = 'pl-ru' | 'ru-pl';
 
@@ -73,6 +75,7 @@ export interface AppData {
   words: Word[];
   reviews: ReviewRecord[];
   dailyGoal?: number;
+  grammar?: GrammarData;
 }
 
 export interface TrainingResult {

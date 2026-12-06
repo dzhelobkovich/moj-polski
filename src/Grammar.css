@@ -1,0 +1,616 @@
+.grammar-page .tip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.grammar-page label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.grammar-page .field {
+  width: 100%;
+  box-sizing: border-box;
+}
+.grammar-rule p {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.grammar-good {
+  color: var(--success);
+}
+.grammar-bad {
+  color: var(--danger);
+}
+.bottom-nav .nav-item {
+  min-width: 0;
+}
+.bottom-nav .nav-item span {
+  font-size: clamp(8px, 2.4vw, 10px);
+  white-space: nowrap;
+}
+.g-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.g-heading h2 {
+  flex: 1;
+  font-size: 23px;
+}
+.g-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  background: var(--primary);
+  color: white;
+  border-radius: 18px;
+  padding: 22px;
+  border: 0;
+}
+.g-hero strong {
+  font-size: 23px;
+}
+.g-hero small {
+  opacity: 0.8;
+  letter-spacing: 1px;
+}
+.g-hero span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.g-shortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.g-shortcuts button,
+.g-list {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+.g-shortcuts button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  text-align: left;
+  color: var(--text);
+}
+.g-shortcuts svg,
+.g-row svg {
+  color: var(--primary);
+}
+.g-shortcuts small,
+.g-row small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.g-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+}
+.g-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.g-list > div + div {
+  border-top: 1px solid var(--border);
+}
+.g-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #e5e9f1;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+.g-tabs button {
+  padding: 10px 4px;
+  background: transparent;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.g-tabs .active {
+  background: white;
+  color: var(--primary);
+  font-weight: 600;
+}
+.g-track {
+  height: 7px;
+  background: #dce3ef;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.g-track > div {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 8px;
+  transition: width 0.2s;
+}
+.g-kicker {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.g-question {
+  text-align: center;
+  padding: 24px 16px;
+}
+.g-question h2 {
+  font-size: clamp(22px, 6vw, 29px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.g-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.g-form input {
+  text-align: center;
+  min-height: 54px;
+}
+.g-keyboard {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+}
+.g-keyboard button {
+  min-width: 0;
+  padding: 0;
+  height: 44px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--primary);
+  font-size: 19px;
+}
+.g-feedback {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: white;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.g-feedback h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.g-ok h3 {
+  color: var(--success);
+}
+.g-no h3 {
+  color: var(--danger);
+}
+.g-valid {
+  border-color: var(--success) !important;
+}
+.g-invalid {
+  border-color: var(--danger) !important;
+}
+.grammar-page .g-check {
+  flex-direction: row;
+  align-items: center;
+  min-height: 40px;
+  gap: 10px;
+}
+.g-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+.g-result {
+  text-align: center;
+  align-items: stretch;
+}
+.g-result > svg {
+  align-self: center;
+  color: var(--primary);
+}
+.g-score {
+  font-size: 48px;
+  color: var(--primary);
+}
+.g-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.rule-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.rule-content h3 {
+  font-size: 18px;
+  margin-top: 8px;
+  color: var(--text);
+}
+.rule-content strong {
+  color: var(--primary);
+}
+.rule-content ul {
+  padding-left: 22px;
+  margin: 0;
+}
+.rule-content p {
+  margin: 0;
+  color: var(--text);
+}
+.rule-table {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.rule-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.rule-table th,
+.rule-table td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.rule-table th {
+  background: var(--primary-light);
+  color: var(--text);
+}
+.rule-table tr:last-child td {
+  border-bottom: 0;
+}
+.rule-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rule-tools {
+  display: flex;
+  gap: 6px;
+}
+.rule-tools button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+}
+.rule-editor {
+  resize: vertical;
+  line-height: 1.5;
+  font-size: 16px;
+}
+.grammar-rule {
+  min-width: 0;
+}
+.grammar-rule h2 {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+/* Compact, mobile-first grammar workspace */
+.grammar-page {
+  gap: 16px;
+  min-width: 0;
+  --g-line: #e4e9f1;
+  --g-ink: #172338;
+  --g-muted: #64748b;
+}
+.grammar-page h2,
+.grammar-page h3 {
+  letter-spacing: -0.025em;
+}
+.grammar-page .muted,
+.g-row small,
+.g-shortcuts small,
+.g-kicker {
+  color: var(--g-muted);
+}
+.grammar-page .tip-card,
+.g-list,
+.g-shortcuts button {
+  border: 1px solid var(--g-line);
+  border-radius: 16px;
+  box-shadow: none;
+  min-width: 0;
+}
+.grammar-page .tip-card {
+  padding: 18px;
+  gap: 12px;
+}
+.g-heading {
+  min-height: 44px;
+  gap: 10px;
+}
+.g-heading h2 {
+  font-size: 25px;
+  line-height: 1.2;
+}
+.g-heading .icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--g-muted);
+}
+.g-hero {
+  background: #e8effd;
+  color: #1746a5;
+  padding: 20px;
+  border: 1px solid #dce6fa;
+  border-radius: 18px;
+  gap: 9px;
+}
+.g-hero strong {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.g-hero small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.g-hero span {
+  color: #315da8;
+}
+.g-shortcuts button {
+  padding: 15px;
+  gap: 7px;
+}
+.g-shortcuts svg {
+  width: 21px;
+  height: 21px;
+}
+.g-shortcuts strong {
+  font-size: 15px;
+}
+.g-row {
+  padding: 15px 16px;
+  min-height: 68px;
+}
+.g-row strong {
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.g-row span {
+  min-width: 0;
+}
+.g-row svg {
+  color: #8292ac;
+}
+.g-tabs {
+  background: #e7ebf2;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+}
+.g-tabs button {
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #52637d;
+}
+.g-tabs .active {
+  box-shadow: 0 1px 3px #17233812;
+  color: #2459c5;
+}
+.grammar-page .section-heading h3 {
+  font-size: 17px;
+}
+.grammar-page .text-button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.g-empty {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.g-training {
+  gap: 12px;
+}
+.g-training .g-heading {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #64748b;
+}
+.g-track {
+  height: 5px;
+  background: #dfe6f0;
+}
+.g-kicker {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.075em;
+  margin: 2px 0;
+}
+.grammar-page .g-question {
+  background: transparent;
+  border: 0;
+  padding: 16px 4px 20px;
+  gap: 12px;
+}
+.g-question h2 {
+  font-size: clamp(25px, 7vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.g-question .muted {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.g-form {
+  gap: 12px;
+}
+.g-form label > span {
+  font-size: 14px;
+  color: #52637d;
+  font-weight: 550;
+}
+.g-form input {
+  min-height: 54px;
+  background: white;
+  border-radius: 12px;
+  font-size: 17px;
+}
+.g-form input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+.g-keyboard {
+  gap: 4px;
+}
+.g-keyboard button {
+  height: 44px;
+  border-radius: 8px;
+  font-size: 17px;
+}
+.g-feedback {
+  padding: 16px;
+  border-radius: 14px;
+  gap: 10px;
+}
+.g-feedback h3 {
+  font-size: 17px;
+}
+.g-feedback p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.g-feedback.g-ok {
+  background: #f0f8f4;
+  border-color: #d5e9dd;
+}
+.g-feedback.g-no {
+  background: #fff7f5;
+  border-color: #f0ded9;
+}
+.g-answer-label {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  margin: 6px 0 3px;
+}
+.g-feedback .grammar-good {
+  display: block;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.g-explanation {
+  border-top: 1px solid #17233814;
+  padding-top: 10px;
+  color: #475569;
+}
+.grammar-page .primary-button {
+  min-height: 50px;
+  border-radius: 12px;
+}
+.grammar-page .secondary-button {
+  min-height: 44px;
+}
+.grammar-page .grammar-rule {
+  padding: 20px 17px;
+  gap: 20px;
+}
+.grammar-rule h2 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+.rule-content {
+  font-size: 15px;
+  line-height: 1.7;
+  gap: 10px;
+}
+.rule-content h3 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin-top: 12px;
+}
+.rule-content strong {
+  color: #1746a5;
+}
+.rule-table {
+  border-radius: 12px;
+}
+.rule-table table {
+  font-size: 13px;
+}
+.rule-table th {
+  background: #edf2fa;
+}
+.rule-table td,
+.rule-table th {
+  padding: 11px 9px;
+}
+.rule-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+.rule-tools button {
+  min-height: 44px;
+}
+.rule-editor {
+  min-height: 220px;
+}
+.grammar-page .field:focus {
+  outline: 2px solid #2860d955;
+  outline-offset: 1px;
+}
+.bottom-nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  box-sizing: border-box;
+}
+.bottom-nav .nav-item {
+  min-width: 0;
+  gap: 4px;
+}
+.bottom-nav .nav-item span {
+  font-size: clamp(9px, 2.5vw, 11px);
+  white-space: nowrap;
+}
+.bottom-nav .nav-item svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 360px) {
+  .grammar-page .tip-card {
+    padding: 14px;
+  }
+  .g-keyboard {
+    gap: 3px;
+  }
+  .g-keyboard button {
+    font-size: 16px;
+  }
+  .g-tabs button {
+    font-size: 12px;
+  }
+  .bottom-nav .nav-item span {
+    font-size: 9px;
+  }
+}
