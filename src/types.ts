@@ -1,35 +1,21 @@
-import { normalizeWord } from './utils/wordDetails';
-import type { Conjugation } from './utils/wordDetails';
-import type { GrammarData } from './grammar';
+import { normalizeWord } from "./utils/wordDetails";
+import type { Conjugation } from "./utils/wordDetails";
+import type { GrammarData } from "./grammar";
 
-export type Page =
-  | 'home'
-  | 'learn'
-  | 'dictionary'
-  | 'stats'
-  | 'grammar';
+export type Page = "home" | "learn" | "dictionary" | "stats" | "grammar";
 
-export type Direction = 'pl-ru' | 'ru-pl';
+export type Direction = "pl-ru" | "ru-pl";
 
 export type LearningMode =
-  | 'flashcards'
-  | 'writing'
-  | 'test'
-  | 'listening'
-  | 'listening-translation';
+  | "flashcards"
+  | "writing"
+  | "test"
+  | "listening"
+  | "listening-translation";
 
-  
-export type Rating =
-  | 'again'
-  | 'hard'
-  | 'good'
-  | 'easy';
+export type Rating = "again" | "hard" | "good" | "easy";
 
-export type TrainingSource =
-  | 'due'
-  | 'new'
-  | 'difficult'
-  | 'all';
+export type TrainingSource = "due" | "new" | "difficult" | "all";
 
 export interface TrainingSettings {
   mode: LearningMode;
@@ -54,6 +40,8 @@ export interface Word {
   russian: string;
   example: string;
   category: string;
+  archived?: boolean;
+  favorite?: boolean;
   folder?: string;
   conjugation?: Conjugation;
   grammarNote?: string;
@@ -98,7 +86,7 @@ export function createProgress(): ReviewProgress {
     nextReview: 0,
     correctCount: 0,
     incorrectCount: 0,
-    lastReviewed: null
+    lastReviewed: null,
   };
 }
 
@@ -109,12 +97,11 @@ export function createWord(input: WordInput): Word {
     polish: input.polish.trim(),
     russian: input.russian.trim(),
     example: input.example.trim(),
-    category:
-      input.category.trim() || 'Без категории',
+    category: input.category.trim() || "Без категории",
     createdAt: Date.now(),
     progress: {
-      'pl-ru': createProgress(),
-      'ru-pl': createProgress()
-    }
+      "pl-ru": createProgress(),
+      "ru-pl": createProgress(),
+    },
   });
 }

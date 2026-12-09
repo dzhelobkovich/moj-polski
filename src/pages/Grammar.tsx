@@ -61,10 +61,10 @@ export default function Grammar({
   const [rulePreview, setRulePreview] = useState(false);
   const [ruleMenu, setRuleMenu] = useState(false);
   const topic = data.topics.find((t) => t.id === topicId);
-  const all = data.topics.flatMap((t) =>
+  const all = data.topics.filter(t=>!t.archived).flatMap((t) =>
     t.exercises.map((exercise) => ({ topic: t, exercise })),
   );
-  const catalog = grammarCatalog(data.topics);
+  const catalog = grammarCatalog(data.topics.filter(t=>!t.archived));
   const entry = catalog.find(t => t.id === catalogId);
   const sources = entry?.sources ?? (topic ? [topic] : []);
   const sourceIds = sources.map(t => t.id);

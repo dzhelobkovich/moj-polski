@@ -1,15 +1,16 @@
-import Grammar from './pages/Grammar';
-import { emptyGrammar } from './grammar';
+import Materials from "./pages/Materials";
+import Grammar from "./pages/Grammar";
+import { emptyGrammar } from "./grammar";
 
-import { useState } from 'react';
+import { useState } from "react";
 
-import Statistics from './pages/Statistics';
+import Statistics from "./pages/Statistics";
 
-import Navigation from './components/Navigation';
+import Navigation from "./components/Navigation";
 
-import Home from './pages/Home';
-import Dictionary from './pages/Dictionary';
-import Learn from './pages/Learn';
+import Home from "./pages/Home";
+import Dictionary from "./pages/Dictionary";
+import Learn from "./pages/Learn";
 
 import type {
   Page,
@@ -17,44 +18,48 @@ import type {
   Word,
   Direction,
   Rating,
-  LearningMode
-} from './types';
+  LearningMode,
+} from "./types";
 
-import {
-  calculateReview
-} from './utils/repetition';
+import { calculateReview } from "./utils/repetition";
 
-import './App.css';
+import "./App.css";
 
-function App({data,onDataChange}:{data:AppData;onDataChange:(data:AppData)=>void}) {
-  function setData(value:AppData|((previous:AppData)=>AppData)){onDataChange(typeof value==='function'?value(data):value); }
-  const [page, setPage] =
-    useState<Page>('home');
+function App({
+  data,
+  onDataChange,
+}: {
+  data: AppData;
+  onDataChange: (data: AppData) => void;
+}) {
+  function setData(value: AppData | ((previous: AppData) => AppData)) {
+    onDataChange(typeof value === "function" ? value(data) : value);
+  }
+  const [materials, setMaterials] = useState(false);
+  const [page, setPage] = useState<Page>("home");
 
-  const [modal, setModal] =
-    useState<'add' | 'import' | null>(null);
+  const [modal, setModal] = useState<"add" | "import" | null>(null);
 
   function navigate(nextPage: Page) {
     setModal(null);
+    setMaterials(false);
     setPage(nextPage);
 
     window.scrollTo({
       top: 0,
-      behavior: 'instant'
+      behavior: "instant",
     });
   }
 
-  function openDictionary(
-    nextModal: 'add' | 'import'
-  ) {
-    navigate('dictionary');
+  function openDictionary(nextModal: "add" | "import") {
+    navigate("dictionary");
     setModal(nextModal);
   }
 
   function updateWords(words: Word[]) {
-    setData(previous => ({
+    setData((previous) => ({
       ...previous,
-      words
+      words,
     }));
   }
 
@@ -62,11 +67,11 @@ function App({data,onDataChange}:{data:AppData;onDataChange:(data:AppData)=>void
     wordId: string,
     direction: Direction,
     rating: Rating,
-    mode: LearningMode
+    mode: LearningMode,
   ) {
-    setData(previous => ({
+    setData((previous) => ({
       ...previous,
-      words: previous.words.map(word => {
+      words: previous.words.map((word) => {
         if (word.id !== wordId) {
           return word;
         }
@@ -75,11 +80,8 @@ function App({data,onDataChange}:{data:AppData;onDataChange:(data:AppData)=>void
           ...word,
           progress: {
             ...word.progress,
-            [direction]: calculateReview(
-              word.progress[direction],
-              rating
-            )
-          }
+            [direction]: calculateReview(word.progress[direction], rating),
+          },
         };
       }),
 
@@ -90,9 +92,9 @@ function App({data,onDataChange}:{data:AppData;onDataChange:(data:AppData)=>void
           direction,
           rating,
           mode,
-          date: Date.now()
-        }
-      ]
+          date: Date.now(),
+        },
+      ],
     }));
   }
 
@@ -100,12 +102,18 @@ function App({data,onDataChange}:{data:AppData;onDataChange:(data:AppData)=>void
     <div className="app">
       <header className="header">
         <h1>Mój Polski</h1>
+        <button
+          className="material-entry"
+          onClick={() => setMaterials((v) => !v)}
+        >
+          Материалы
+        </button>
 
         <div className="brand-icon">
           <span
             style={{
-              fontSize: '13px',
-              fontWeight: 700
+              fontSize: "13px",
+              fontWeight: 700,
             }}
           >
             PL
@@ -114,54 +122,65 @@ function App({data,onDataChange}:{data:AppData;onDataChange:(data:AppData)=>void
       </header>
 
       <main className="content">
-        {page === 'home' && (
-          <Home
-            words={data.words}
-            dailyGoal={data.dailyGoal ?? 20}
-            onNavigate={navigate}
-            onAdd={() =>
-              openDictionary('add')
-            }
-            onImport={() =>
-              openDictionary('import')
-            }
+        {materials ? (
+          <Materials
+            data={data}
+            onChange={setData}
+            onClose={() => setMaterials(false)}
           />
-        )}
+        ) : (
+          <>
+            {page === "home" && (
+              <Home
+                words={data.words}
+                dailyGoal={data.dailyGoal ?? 20}
+                onNavigate={navigate}
+                onAdd={() => openDictionary("add")}
+                onImport={() => openDictionary("import")}
+              />
+            )}
 
-        {page === 'dictionary' && (
-          <Dictionary
-            words={data.words}
-            onChange={updateWords}
-            modal={modal}
-            onCloseModal={() => setModal(null)}
-            onOpenModal={setModal}
-          />
-        )}
+            {page === "dictionary" && (
+              <Dictionary
+                words={data.words}
+                onChange={updateWords}
+                modal={modal}
+                onCloseModal={() => setModal(null)}
+                onOpenModal={setModal}
+              />
+            )}
 
-        {page === 'learn' && (
-          <Learn
-            words={data.words}
-            onReview={reviewWord}
-            onOpenDictionary={() =>
-              navigate('dictionary')
-            }
-          />
-        )}
+            {page === "learn" && (
+              <Learn
+                words={data.words.filter((w) => !w.archived)}
+                onReview={reviewWord}
+                onOpenDictionary={() => navigate("dictionary")}
+              />
+            )}
 
-        {page === 'grammar' && <Grammar data={data.grammar ?? emptyGrammar} onChange={grammar => setData(previous => ({...previous, grammar}))} />}
+            {page === "grammar" && (
+              <Grammar
+                data={data.grammar ?? emptyGrammar}
+                onChange={(grammar) =>
+                  setData((previous) => ({ ...previous, grammar }))
+                }
+              />
+            )}
 
-        {page === 'stats' && (
-          <Statistics data={data}
-            onGoalChange={dailyGoal => setData(previous => ({...previous, dailyGoal}))}
-            onRestore={setData}
-          />
+            {page === "stats" && (
+              <Statistics
+                data={data}
+                onGoalChange={(dailyGoal) =>
+                  setData((previous) => ({ ...previous, dailyGoal }))
+                }
+                onRestore={setData}
+              />
+            )}
+          </>
         )}
       </main>
 
-      <Navigation
-        page={page}
-        onNavigate={navigate}
-      />
+      <Navigation page={page} onNavigate={navigate} />
     </div>
   );
 }

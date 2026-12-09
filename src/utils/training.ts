@@ -1,11 +1,6 @@
+import type { Word, Direction, TrainingSettings } from "../types";
 
-import type {
-  Word,
-  Direction,
-  TrainingSettings
-} from '../types';
-
-import { getDueWords } from './repetition';
+import { getDueWords } from "./repetition";
 
 export function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -13,46 +8,33 @@ export function shuffle<T>(items: T[]): T[] {
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
 
-    [result[i], result[j]] =
-      [result[j], result[i]];
+    [result[i], result[j]] = [result[j], result[i]];
   }
 
   return result;
 }
 
-export function getQuestion(
-  word: Word,
-  direction: Direction
-): string {
-  return direction === 'pl-ru'
-    ? word.polish
-    : word.russian;
+export function getQuestion(word: Word, direction: Direction): string {
+  return direction === "pl-ru" ? word.polish : word.russian;
 }
 
-export function getAnswer(
-  word: Word,
-  direction: Direction
-): string {
-  return direction === 'pl-ru'
-    ? word.russian
-    : word.polish;
+export function getAnswer(word: Word, direction: Direction): string {
+  return direction === "pl-ru" ? word.russian : word.polish;
 }
 
-export function normalizeAnswer(
-  value: string
-): string {
+export function normalizeAnswer(value: string): string {
   return value
-    .normalize('NFC')
+    .normalize("NFC")
     .toLowerCase()
     .trim()
-    .replace(/ё/g, 'е')
-    .replace(/[.!?]+$/g, '')
-    .replace(/\s+/g, ' ');
+    .replace(/ё/g, "е")
+    .replace(/[.!?]+$/g, "")
+    .replace(/\s+/g, " ");
 }
 
 export function checkAnswer(
   userAnswer: string,
-  correctAnswer: string
+  correctAnswer: string,
 ): boolean {
   const normalized = normalizeAnswer(userAnswer);
 
@@ -69,61 +51,50 @@ export function checkAnswer(
 
 export function getTrainingWords(
   words: Word[],
-  settings: TrainingSettings
+  settings: TrainingSettings,
 ): Word[] {
   const direction = settings.direction;
 
-  let filtered = words.filter(word =>
-    !settings.category ||
-    word.category === settings.category
+  let filtered = words.filter(
+    (word) =>
+      !word.archived &&
+      (!settings.category || word.category === settings.category),
   );
 
-  if (settings.source === 'due') {
+  if (settings.source === "due") {
     filtered = getDueWords(filtered, direction);
   }
 
-  if (settings.source === 'new') {
+  if (settings.source === "new") {
     filtered = shuffle(
-      filtered.filter(word =>
-        word.progress[direction].lastReviewed === null
-      )
+      filtered.filter((word) => word.progress[direction].lastReviewed === null),
     );
   }
 
-  if (settings.source === 'difficult') {
+  if (settings.source === "difficult") {
     filtered = filtered
-      .filter(word =>
-        word.progress[direction].incorrectCount > 0
-      )
+      .filter((word) => word.progress[direction].incorrectCount > 0)
       .sort((a, b) => {
         const first = a.progress[direction];
         const second = b.progress[direction];
 
-        return (
-          second.incorrectCount -
-          first.incorrectCount
-        );
+        return second.incorrectCount - first.incorrectCount;
       });
   }
 
-  if (settings.source === 'all') {
+  if (settings.source === "all") {
     filtered = shuffle(filtered);
   }
 
-  return settings.limit === 0
-    ? filtered
-    : filtered.slice(0, settings.limit);
+  return settings.limit === 0 ? filtered : filtered.slice(0, settings.limit);
 }
 
 export function getTestOptions(
   currentWord: Word,
   words: Word[],
-  direction: Direction
+  direction: Direction,
 ): string[] {
-  const correct = getAnswer(
-    currentWord,
-    direction
-  );
+  const correct = getAnswer(currentWord, direction);
 
   const unique = new Map<string, string>();
 
@@ -140,11 +111,7 @@ export function getTestOptions(
     }
   }
 
-  const incorrect = [...unique.values()]
-    .slice(0, 3);
+  const incorrect = [...unique.values()].slice(0, 3);
 
-  return shuffle([
-    correct,
-    ...incorrect
-  ]);
+  return shuffle([correct, ...incorrect]);
 }

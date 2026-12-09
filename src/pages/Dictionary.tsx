@@ -91,7 +91,7 @@ export default function Dictionary({
     const matchesCategory =
       (!category || word.category === category) && (!folder || folderOf(word.category,word.folder)===folder);
 
-    return matchesSearch && matchesCategory;
+    return !word.archived && matchesSearch && matchesCategory;
   });
 
   function openAdd() {
