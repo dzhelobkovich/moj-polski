@@ -614,3 +614,239 @@
     font-size: 9px;
   }
 }
+/* Softer grammar navigation */
+.grammar-home {
+  gap: 20px;
+  padding-top: 10px;
+}
+.grammar-home h2,
+.g-heading h2 {
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.grammar-home .section-heading p {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.grammar-home h3 {
+  font-weight: 600;
+  font-size: 17px;
+}
+.grammar-home .g-hero {
+  background: #e5edfc;
+  color: #315da5;
+  padding: 18px;
+  gap: 8px;
+}
+.grammar-home .g-hero strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+.grammar-home .g-hero span {
+  color: #536f9f;
+}
+.g-shortcuts button {
+  border: 0;
+  border-radius: 18px;
+}
+.g-shortcuts strong,
+.g-row strong {
+  font-weight: 550;
+}
+.g-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.g-category-grid > div {
+  background: white;
+  border-radius: 18px;
+  position: relative;
+  padding-top: 48px;
+}
+.g-category-grid .category-icon {
+  position: absolute;
+  top: 15px;
+  left: 16px;
+  color: #4977cf;
+  pointer-events: none;
+}
+.g-category-grid .g-row {
+  padding: 10px 15px 16px;
+  min-height: 75px;
+}
+.g-category-grid .g-row:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.g-category-grid .g-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.g-category-grid .g-row svg {
+  color: #8492a7;
+}
+.practice-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.practice-group {
+  background: #f4f7fc;
+  border-radius: 14px;
+  padding: 12px;
+}
+.practice-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.practice-group-head button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: transparent;
+  padding: 4px;
+  min-width: 0;
+}
+.practice-group-head small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.practice-topic {
+  padding: 10px 0 0 12px;
+}
+.practice-subsets {
+  padding-left: 12px;
+}
+.practice-subsets .g-check {
+  font-size: 13px;
+}
+.practice-group input[type="checkbox"] {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid #b5c5df;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.practice-group input:checked,
+.practice-group input:indeterminate {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.practice-group input:checked:after {
+  content: "✓";
+  color: white;
+}
+.practice-group input:indeterminate:after {
+  content: "−";
+  color: white;
+}
+.practice-group input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Grammar practice: soft fields and compact, readable correction */
+.grammar-page .g-question {
+  padding: 24px 6px 26px;
+  gap: 12px;
+}
+.grammar-page .g-question h2 {
+  font-size: clamp(23px, 6vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.grammar-page .g-kicker {
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  font-size: 12px;
+}
+.grammar-page .g-form {
+  gap: 16px;
+}
+.grammar-page .g-form label > span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.grammar-page .g-form .field {
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  min-height: 52px;
+  font-size: 16px;
+  text-align: left;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px #26364d08;
+}
+.grammar-page .g-form .field:focus {
+  outline: 2px solid #7698d4;
+  outline-offset: 2px;
+}
+.grammar-page .g-form .field.g-valid {
+  background: #eaf4ef;
+  color: #276b52;
+  box-shadow: inset 3px 0 #55967d;
+}
+.grammar-page .g-form .field.g-invalid {
+  background: #f8eeee;
+  color: #a04751;
+  box-shadow: inset 3px 0 #c4777f;
+}
+.grammar-page .g-keyboard button {
+  background: #e8edf5;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.grammar-page .g-feedback {
+  background: #fff;
+  border: 0;
+  border-radius: 20px;
+  padding: 18px;
+  gap: 14px;
+  box-shadow: 0 3px 14px #26364d09;
+}
+.grammar-page .g-feedback h3 {
+  font-weight: 600;
+  font-size: 16px;
+}
+.grammar-page .g-feedback.g-ok h3 {
+  color: #276b52;
+}
+.grammar-page .g-feedback.g-no h3 {
+  color: #a04751;
+}
+.g-feedback-item {
+  padding-top: 12px;
+  border-top: 1px solid #edf0f5;
+}
+.g-feedback-hint {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #52637d;
+  margin-bottom: 5px;
+}
+.grammar-page .g-feedback .grammar-good {
+  font-size: 18px;
+  font-weight: 600;
+  color: #276b52;
+}
+.grammar-page .g-feedback .g-answer-label {
+  font-size: 12px;
+}

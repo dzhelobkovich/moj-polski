@@ -483,3 +483,90 @@
     transition: none;
   }
 }
+
+/* Study surfaces: typography first, restrained status accents */
+.flashcard {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 6px 24px #26364d0b;
+  min-height: 290px;
+  gap: 22px;
+}
+.flashcard h2 {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  font-size: clamp(24px, 6.5vw, 32px);
+}
+.flashcard .flashcard-answer {
+  color: #365f9f;
+}
+.flashcard:focus-visible {
+  outline: 2px solid #7698d4;
+  outline-offset: 3px;
+}
+.session-label {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.rating-grid {
+  gap: 8px;
+}
+.rating-grid .rating-button {
+  position: relative;
+  background: #fff;
+  color: #34445b;
+  min-height: 62px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 12px 14px 12px 27px;
+  border-radius: 14px;
+  gap: 4px;
+  box-shadow: 0 2px 8px #26364d08;
+}
+.rating-grid .rating-button::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rating-accent);
+}
+.rating-grid .rating-button.again {
+  --rating-accent: #bd626c;
+}
+.rating-grid .rating-button.hard {
+  --rating-accent: #b28a4b;
+}
+.rating-grid .rating-button.good {
+  --rating-accent: #527ac1;
+}
+.rating-grid .rating-button.easy {
+  --rating-accent: #43856e;
+}
+.rating-grid .rating-button strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.rating-grid .rating-button span {
+  font-size: 12px;
+  color: #64748b;
+  opacity: 1;
+}
+.rating-grid .rating-button:active {
+  background: #e8effb;
+}
+.question-card {
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 4px 16px #26364d08;
+}
+.answer-feedback.correct {
+  background: #edf5f1;
+  color: #276b52;
+}
+.answer-feedback.incorrect {
+  background: #f8eeee;
+  color: #9c4751;
+}

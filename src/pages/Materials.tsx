@@ -1,3 +1,4 @@
+import { Download, Upload, X } from "lucide-react";
 import { useState } from "react";
 import type { AppData } from "../types";
 import { grammarCatalog } from "../grammarCatalog";
@@ -156,9 +157,15 @@ export default function Materials({
     <section className="materials">
       <div className="material-head">
         <h2>Материалы</h2>
-        <button onClick={onClose}>Закрыть</button>
+        <button
+          className="material-close"
+          aria-label="Закрыть"
+          onClick={onClose}
+        >
+          <X size={20} />
+        </button>
       </div>
-      <div className="material-actions">
+      <div className="material-tabs">
         {[
           ["words", "Словарь"],
           ["topics", "Грамматика"],
@@ -179,90 +186,101 @@ export default function Materials({
       </div>
       {tab === "ai" ? (
         <>
-          <p>
-            Передай контекст ИИ, затем загрузи подготовленный JSON. Старый
-            импорт остается доступным.
-          </p>
-          <button
-            onClick={() =>
-              downloadJson("moj-polski-ai-context.json", context(data))
-            }
-          >
-            Экспорт контекста для ИИ
-          </button>
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) {
-                setText(await f.text());
-                setPreview(null);
+          <section className="material-panel">
+            <Download size={23} />
+            <h3>Контекст для ИИ</h3>
+            <p>
+              Передай актуальный каталог материалов в ChatGPT или другой ИИ.
+            </p>
+            <button
+              className="material-primary"
+              onClick={() =>
+                downloadJson("moj-polski-ai-context.json", context(data))
               }
-            }}
-          />
-          <textarea
-            rows={5}
-            value={text}
-            placeholder="Вставь JSON"
-            onChange={(e) => {
-              setText(e.target.value);
-              setPreview(null);
-            }}
-          />
-          <label>
+            >
+              Экспорт контекста для ИИ
+            </button>
+          </section>
+          <section className="material-panel">
+            <Upload size={23} />
+            <h3>Импорт материалов</h3>
+            <p>Загрузи JSON или вставь его текст.</p>
             <input
-              type="checkbox"
-              checked={useWords}
-              onChange={(e) => {
-                setUseWords(e.target.checked);
-                setPreview(null);
-              }}
-            />{" "}
-            Слова
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={useTopics}
-              onChange={(e) => {
-                setUseTopics(e.target.checked);
-                setPreview(null);
-              }}
-            />{" "}
-            Грамматика
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={enrich}
-              onChange={(e) => {
-                setEnrich(e.target.checked);
-                setPreview(null);
-              }}
-            />{" "}
-            Дополнять только пустые поля существующих карточек
-          </label>
-          <button onClick={inspect}>Проверить импорт</button>
-          {preview && (
-            <div>
-              <p>
-                Новые слова: {preview.added}; дубликаты: {preview.duplicates};
-                дополнено: {preview.updated}; неоднозначные совпадения:{" "}
-                {preview.conflicts}; правила: {preview.rules}; упражнения:{" "}
-                {preview.exercises}
-              </p>
-              <button
-                onClick={() =>
-                  base === data
-                    ? commit(preview.data)
-                    : setMessage("Данные изменились. Проверь импорт снова.")
+              type="file"
+              accept=".json,application/json"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) {
+                  setText(await f.text());
+                  setPreview(null);
                 }
-              >
-                Добавить материалы
-              </button>
-            </div>
-          )}
+              }}
+            />
+            <textarea
+              rows={5}
+              value={text}
+              placeholder="Вставь JSON"
+              onChange={(e) => {
+                setText(e.target.value);
+                setPreview(null);
+              }}
+            />
+            <label>
+              <input
+                type="checkbox"
+                checked={useWords}
+                onChange={(e) => {
+                  setUseWords(e.target.checked);
+                  setPreview(null);
+                }}
+              />{" "}
+              Слова
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={useTopics}
+                onChange={(e) => {
+                  setUseTopics(e.target.checked);
+                  setPreview(null);
+                }}
+              />{" "}
+              Грамматика
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={enrich}
+                onChange={(e) => {
+                  setEnrich(e.target.checked);
+                  setPreview(null);
+                }}
+              />{" "}
+              Дополнять только пустые поля существующих карточек
+            </label>
+            <button className="material-primary" onClick={inspect}>
+              Проверить импорт
+            </button>
+            {preview && (
+              <div>
+                <p>
+                  Новые слова: {preview.added}; дубликаты: {preview.duplicates};
+                  дополнено: {preview.updated}; неоднозначные совпадения:{" "}
+                  {preview.conflicts}; правила: {preview.rules}; упражнения:{" "}
+                  {preview.exercises}
+                </p>
+                <button
+                  onClick={() =>
+                    base === data
+                      ? commit(preview.data)
+                      : setMessage("Данные изменились. Проверь импорт снова.")
+                  }
+                >
+                  Добавить материалы
+                </button>
+              </div>
+            )}
+          </section>
         </>
       ) : (
         <>

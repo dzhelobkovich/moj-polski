@@ -1003,3 +1003,221 @@ input {
   background: #edf3fc;
   border-radius: 12px;
 }
+/* Calm, borderless controls */
+.header h1 {
+  font-weight: 650;
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+.material-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 12px;
+  padding: 9px 10px;
+  font-size: 12px;
+}
+.secondary-button {
+  border: 0;
+  background: var(--primary-light);
+}
+.materials {
+  gap: 16px;
+  padding-top: 12px;
+}
+.material-head h2 {
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.materials button {
+  border: 0;
+  background: #e8eef8;
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: 14px;
+}
+.materials .material-close {
+  display: grid;
+  place-items: center;
+  padding: 9px;
+}
+.material-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: #e5eaf3;
+  padding: 4px;
+  border-radius: 14px;
+}
+.materials .material-tabs button {
+  background: transparent;
+  padding: 10px 4px;
+  color: #52647d;
+  font-size: 13px;
+}
+.materials .material-tabs button[aria-pressed="true"] {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 2px 6px #26364d0a;
+}
+.materials input:not([type="checkbox"]),
+.materials select,
+.materials textarea {
+  border: 0;
+  background: #fff;
+  border-radius: 13px;
+  padding: 13px;
+  font-size: 14px;
+}
+.material-panel {
+  display: grid;
+  gap: 12px;
+  background: white;
+  border-radius: 18px;
+  padding: 17px;
+}
+.material-panel > svg {
+  color: var(--primary);
+}
+.material-panel h3 {
+  font-weight: 600;
+  font-size: 17px;
+}
+.material-panel p {
+  color: #65758d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.material-panel input:not([type="checkbox"]),
+.material-panel textarea {
+  background: #f3f6fb;
+}
+.materials .material-primary {
+  background: var(--primary);
+  color: white;
+  min-height: 44px;
+}
+.material-panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.material-list {
+  max-height: none;
+  overflow: visible;
+  gap: 2px;
+  background: white;
+  border-radius: 18px;
+  padding: 4px;
+}
+.material-list label {
+  border: 0;
+  padding: 13px;
+  min-height: 54px;
+}
+.material-list label + label {
+  border-top: 1px solid #eef1f6;
+  border-radius: 0;
+}
+.material-list b {
+  font-weight: 600;
+}
+.material-list small {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.material-tools {
+  padding: 14px;
+  border-radius: 16px;
+}
+.materials input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.materials > p {
+  font-size: 13px;
+  color: #65758d;
+}
+@media (max-width: 350px) {
+  .material-entry span {
+    display: none;
+  }
+  .header h1 {
+    font-size: 22px;
+  }
+}
+
+/* Dictionary: quiet, navigable library */
+.dictionary-page .section-heading h2 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.dictionary-page .dictionary-folders {
+  gap: 8px;
+  margin-top: 20px;
+}
+.dictionary-page .folder-button {
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 14px;
+  min-height: 64px;
+  gap: 12px;
+  box-shadow: 0 2px 8px #253b6010;
+}
+.dictionary-page .folder-button strong {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.dictionary-page .folder-button > span:not(.dictionary-folder-icon) {
+  font-size: 13px;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+.dictionary-folder-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 11px;
+  background: #edf2fb;
+  color: #5275ad;
+}
+.dictionary-chevron {
+  color: #8a9ab1;
+}
+.dictionary-page .folder-button.selected {
+  background: #e8effb;
+  box-shadow: none;
+}
+.dictionary-page .folder-button:active {
+  background: #e8effb;
+}
+.dictionary-page .dictionary-folders > h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 12px 2px 4px;
+}
+.dictionary-page .dictionary-folders > .secondary-button {
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.dictionary-page .word-card {
+  border: 0;
+}
+.dictionary-page .word-text h3 {
+  font-weight: 600;
+}
+/* Keyboard focus remains visible, but is softer than the default ring. */
+.bottom-nav .nav-item:focus-visible {
+  outline: 2px solid #7698d4;
+  outline-offset: -3px;
+  border-radius: 12px;
+}
