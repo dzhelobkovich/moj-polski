@@ -1,3 +1,4 @@
+import { FolderOpen } from "lucide-react";
 import Materials from "./pages/Materials";
 import Grammar from "./pages/Grammar";
 import { emptyGrammar } from "./grammar";
@@ -105,8 +106,9 @@ function App({
         <button
           className="material-entry"
           onClick={() => setMaterials((v) => !v)}
+          aria-label="Материалы"
         >
-          Материалы
+          <FolderOpen size={19} /> <span>Материалы</span>
         </button>
 
         <div className="brand-icon">

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import {
   ChevronLeft,
+  FolderOpen,
+  ChevronDown,
+  Shuffle,
   ChevronRight,
   Ellipsis,
   RotateCcw,
@@ -51,6 +54,7 @@ export default function Grammar({
   const [missed, setMissed] = useState<Item[]>([]);
   const [active, setActive] = useState(0);
   const [limit, setLimit] = useState(20);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [hide, setHide] = useState(true);
@@ -149,6 +153,7 @@ export default function Grammar({
     setChecked(false);
   }
   function setup(ids: string[], err = false) {
+    setExpanded([]);
     setSelected(ids);
     setOnlyErrors(err);
     setView("setup");
@@ -299,7 +304,14 @@ export default function Grammar({
               {f.hint && <span>{f.hint}</span>}
               {current.exercise.options ? (
                 <select
-                  className="field"
+                  className={
+                    "field " +
+                    (checked
+                      ? correctField(f, answers[i])
+                        ? "g-valid"
+                        : "g-invalid"
+                      : "")
+                  }
                   disabled={checked}
                   value={answers[i]}
                   onChange={(e) =>
@@ -368,7 +380,10 @@ export default function Grammar({
                   {good ? "Правильно!" : "Есть ошибки"}
                 </h3>
                 {current.exercise.fields.map((f, i) => (
-                  <div key={i}>
+                  <div className="g-feedback-item" key={i}>
+                    {f.hint && (
+                      <span className="g-feedback-hint">{f.hint}</span>
+                    )}
                     {!correctField(f, answers[i]) && (
                       <p>Твой ответ: {answers[i] || "—"}</p>
                     )}
@@ -415,24 +430,111 @@ export default function Grammar({
         {heading("Настройки практики")}
         <section className="tip-card">
           <h3>Темы</h3>
-          {data.topics
-            .filter((t) => t.exercises.length)
-            .map((t) => (
-              <label className="g-check" key={t.id}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(t.id)}
-                  onChange={(e) =>
-                    setSelected((s) =>
-                      e.target.checked
-                        ? [...s, t.id]
-                        : s.filter((id) => id !== t.id),
-                    )
-                  }
-                />
-                {practiceTitle(t)}
-              </label>
-            ))}
+          <div className="practice-toolbar">
+            <span>{pool.length} заданий доступно</span>
+            <button
+              className="text-button"
+              onClick={() =>
+                setSelected(
+                  all.every((i) => selected.includes(i.topic.id))
+                    ? []
+                    : [...new Set(all.map((i) => i.topic.id))],
+                )
+              }
+            >
+              {all.every((i) => selected.includes(i.topic.id))
+                ? "Снять все"
+                : "Выбрать все"}
+            </button>
+          </div>
+          {[...new Set(catalog.map((t) => t.group))].map((g) => {
+            const entries = catalog.filter(
+              (t) => t.group === g && t.sources.some((s) => s.exercises.length),
+            );
+            const ids = entries.flatMap((t) =>
+              t.sources.filter((s) => s.exercises.length).map((s) => s.id),
+            );
+            if (!ids.length) return null;
+            const count = ids.filter((id) => selected.includes(id)).length;
+            const toggle = (list: string[]) =>
+              setSelected((old) =>
+                list.every((id) => old.includes(id))
+                  ? old.filter((id) => !list.includes(id))
+                  : [...new Set([...old, ...list])],
+              );
+            return (
+              <div className="practice-group" key={g}>
+                <div className="practice-group-head">
+                  <input
+                    type="checkbox"
+                    aria-label={"Выбрать раздел " + g}
+                    checked={count === ids.length}
+                    ref={(el) => {
+                      if (el)
+                        el.indeterminate = count > 0 && count < ids.length;
+                    }}
+                    onChange={() => toggle(ids)}
+                  />
+                  <button
+                    aria-expanded={expanded.includes(g)}
+                    onClick={() =>
+                      setExpanded((old) =>
+                        old.includes(g)
+                          ? old.filter((x) => x !== g)
+                          : [...old, g],
+                      )
+                    }
+                  >
+                    <span>
+                      {g}
+                      <small>
+                        Выбрано {count} из {ids.length} наборов
+                      </small>
+                    </span>
+                    <ChevronDown size={18} />
+                  </button>
+                </div>
+                {expanded.includes(g) &&
+                  entries.map((t) => {
+                    const sets = t.sources.filter((s) => s.exercises.length);
+                    const keys = sets.map((s) => s.id);
+                    return (
+                      <div className="practice-topic" key={t.id}>
+                        <label className="g-check">
+                          <input
+                            type="checkbox"
+                            checked={keys.every((id) => selected.includes(id))}
+                            ref={(el) => {
+                              if (el)
+                                el.indeterminate =
+                                  keys.some((id) => selected.includes(id)) &&
+                                  !keys.every((id) => selected.includes(id));
+                            }}
+                            onChange={() => toggle(keys)}
+                          />
+                          {t.title}
+                        </label>
+                        {sets.length > 1 && (
+                          <div className="practice-subsets">
+                            {sets.map((s) => (
+                              <label className="g-check" key={s.id}>
+                                <input
+                                  type="checkbox"
+                                  checked={selected.includes(s.id)}
+                                  onChange={() => toggle([s.id])}
+                                />
+                                {practiceTitle(s)}{" "}
+                                <small>· {s.exercises.length}</small>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            );
+          })}
           <label>
             Количество заданий
             <select
@@ -889,9 +991,12 @@ export default function Grammar({
       </div>
     );
   return (
-    <div className="page grammar-page">
+    <div className="page grammar-page grammar-home">
       <div className="section-heading">
-        <h2>Грамматика</h2>
+        <div>
+          <h2>Грамматика</h2>
+          <p className="muted">Правила и практика</p>
+        </div>
         <button
           className="icon-button"
           aria-label="Управление материалами"
@@ -905,10 +1010,10 @@ export default function Grammar({
         disabled={!all.length}
         onClick={() => setup(data.topics.map((t) => t.id))}
       >
-        <small>ЕЖЕДНЕВНАЯ ПРАКТИКА</small>
+        <Shuffle size={23} />
         <strong>Смешанная тренировка</strong>
         <span>
-          Повтори изученные правила <ChevronRight size={18} />
+          Выбери темы для тренировки <ChevronRight size={18} />
         </span>
       </button>
       <div className="g-shortcuts">
@@ -933,7 +1038,7 @@ export default function Grammar({
         onChange={(e) => setSearch(e.target.value)}
       />
       {data.topics.length ? (
-        <section className="g-list">
+        <section className={search.trim() ? "g-list" : "g-category-grid"}>
           {search.trim()
             ? visibleCatalog.map((t) => (
                 <div key={t.id}>
@@ -942,6 +1047,7 @@ export default function Grammar({
               ))
             : [...new Set(catalog.map((t) => t.group))].map((g) => (
                 <div key={g}>
+                  <FolderOpen className="category-icon" size={23} />
                   {row(
                     g,
                     `${catalog.filter((t) => t.group === g).length} тем`,

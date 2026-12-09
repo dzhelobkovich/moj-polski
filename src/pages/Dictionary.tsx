@@ -13,6 +13,8 @@ import {
   Trash2,
   X,
   BookOpen,
+  FolderOpen,
+  ChevronRight,
   CheckCircle,
 } from "lucide-react";
 
@@ -200,7 +202,7 @@ export default function Dictionary({
   }
 
   return (
-    <div className="page">
+    <div className="page dictionary-page">
       <div className="section-heading">
         <div>
           <h2>Мой словарь</h2>
@@ -280,7 +282,9 @@ export default function Dictionary({
                 setCategory("");
               }}
             >
-              <BookOpen size={20} />
+              <span className="dictionary-folder-icon">
+                <FolderOpen size={19} />
+              </span>
               <strong>{f}</strong>
               <span>
                 {
@@ -288,6 +292,7 @@ export default function Dictionary({
                     .length
                 }
               </span>
+              <ChevronRight className="dictionary-chevron" size={17} />
             </button>
           ))}
         {folder && (
@@ -316,6 +321,9 @@ export default function Dictionary({
                   className={`folder-button ${category === c ? "selected" : ""}`}
                   onClick={() => setCategory(category === c ? "" : c)}
                 >
+                  <span className="dictionary-folder-icon">
+                    <BookOpen size={18} />
+                  </span>
                   <strong>{c}</strong>
                   <span>
                     {
@@ -326,6 +334,7 @@ export default function Dictionary({
                       ).length
                     }
                   </span>
+                  <ChevronRight className="dictionary-chevron" size={17} />
                 </button>
               ))}
           </>
