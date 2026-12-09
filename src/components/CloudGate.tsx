@@ -1,3 +1,4 @@
+import { migrateWords } from "../utils/wordDetails";
 import { useEffect, useState, useRef } from "react";
 import type { Session } from "@supabase/supabase-js";
 import type { AppData } from "../types";
@@ -15,7 +16,8 @@ function Account({ user }: { user: string }) {
   const key = "moj-polski-cloud-" + user;
   const [cache, setCache] = useState<Cache | null>(() => {
     try {
-      return JSON.parse(localStorage.getItem(key) || "null") as Cache | null;
+      const saved = JSON.parse(localStorage.getItem(key) || "null") as Cache | null;
+      return saved ? {...saved, data: migrateWords(saved.data)} : null;
     } catch {
       return null;
     }

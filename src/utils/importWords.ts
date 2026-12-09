@@ -1,3 +1,5 @@
+import { extractConjugation, persons } from './wordDetails';
+import type { Conjugation } from './wordDetails';
 
 import Papa from 'papaparse';
 import { createWord } from '../types';
@@ -19,7 +21,7 @@ function normalize(value: string): string {
 function wordKey(polish: string, russian: string): string {
   return JSON.stringify([
     normalize(polish),
-    normalize(russian)
+    normalize(extractConjugation(russian).russian)
   ]);
 }
 
@@ -29,6 +31,7 @@ export function importWords(
   defaultCategory = 'Импортированные'
 ): ImportResult {
   const result = Papa.parse<string[]>(text, {
+    ...(text.includes(';') ? {delimiter: ';'} : {}),
     skipEmptyLines: 'greedy',
     delimitersToGuess: [';', '\t', ',']
   });
@@ -54,7 +57,10 @@ export function importWords(
     const polish = (row[0] || '').trim();
     const russian = (row[1] || '').trim();
 
-    const example = (row[2] || '').trim();
+    const shortForms = row.length === 3 && (row[2] || '').startsWith('forms:');
+    const example = shortForms ? '' : (row[2] || '').trim();
+    const forms = (shortForms ? row[2].slice(6) : row[4] || '').split(',').map(v=>v.trim());
+    const conjugation = forms.length === 6 && forms.every(Boolean) ? Object.fromEntries(persons.map((p,i)=>[p,forms[i]])) as Conjugation : undefined;
 
     const category =
       (row[3] || '').trim() || defaultCategory;
@@ -76,7 +82,7 @@ export function importWords(
       invalidRows.has(index) ||
       !polish ||
       !russian ||
-      row.length > 4
+      row.length > 7 || (!!row[4] && !conjugation)
     ) {
       invalid++;
       return;
@@ -93,7 +99,10 @@ export function importWords(
       polish,
       russian,
       example,
-      category
+      category,
+      conjugation,
+      grammarNote: row[5]?.trim(),
+      folder: row[6]?.trim()
     });
 
     words.push(word);

@@ -1,3 +1,4 @@
+import { migrateWords } from "./wordDetails";
 import { parseGrammar } from "../grammar";
 
 import type { AppData } from "../types";
@@ -20,7 +21,7 @@ export function loadData(): AppData {
     throw new Error("Не удалось прочитать данные");
   }
 
-  return data;
+  return migrateWords(data);
 }
 
 export function saveData(data: AppData): void {
@@ -113,10 +114,10 @@ export function parseBackup(text: string): AppData {
     ![10, 20, 30, 50].includes(data.dailyGoal)
   )
     fail();
-  return {
+  return migrateWords({
     words: data.words,
     reviews: data.reviews,
     dailyGoal: data.dailyGoal ?? 20,
     grammar: parseGrammar(data.grammar),
-  };
+  });
 }

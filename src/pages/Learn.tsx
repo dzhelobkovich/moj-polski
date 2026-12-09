@@ -1,3 +1,5 @@
+import WordDetails from '../components/WordDetails';
+import { folderOf } from '../utils/wordDetails';
 import { useState, useEffect } from 'react';
 
 import {
@@ -537,14 +539,14 @@ function pronounce(text: string) {
                   Все категории
                 </option>
 
-                {categories.map(category => (
+                {[...new Set(words.map(w=>folderOf(w.category,w.folder)))].sort().map(folder => <optgroup key={folder} label={folder}>{categories.filter(category=>words.some(w=>w.category===category && folderOf(w.category,w.folder)===folder)).map(category => (
                   <option
                     key={category}
                     value={category}
                   >
                     {category}
                   </option>
-                ))}
+                ))}</optgroup>)}
               </select>
             </label>
 
@@ -743,6 +745,7 @@ function pronounce(text: string) {
                   {expected}
                 </h2>
 
+                <WordDetails word={currentWord} />
                 {currentWord.example && (
                   <p className="flashcard-example">
                     {currentWord.example}
@@ -1013,6 +1016,7 @@ function pronounce(text: string) {
                   </div>
                 )}
 
+                <WordDetails word={currentWord} />
                 {currentWord.example && (
                   <p>{currentWord.example}</p>
                 )}
