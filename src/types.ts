@@ -1,3 +1,5 @@
+import { normalizeWord } from './utils/wordDetails';
+import type { Conjugation } from './utils/wordDetails';
 import type { GrammarData } from './grammar';
 
 export type Page =
@@ -52,6 +54,9 @@ export interface Word {
   russian: string;
   example: string;
   category: string;
+  folder?: string;
+  conjugation?: Conjugation;
+  grammarNote?: string;
   createdAt: number;
   progress: Record<Direction, ReviewProgress>;
 }
@@ -61,6 +66,9 @@ export interface WordInput {
   russian: string;
   example: string;
   category: string;
+  folder?: string;
+  conjugation?: Conjugation;
+  grammarNote?: string;
 }
 
 export interface ReviewRecord {
@@ -95,7 +103,8 @@ export function createProgress(): ReviewProgress {
 }
 
 export function createWord(input: WordInput): Word {
-  return {
+  return normalizeWord({
+    ...input,
     id: crypto.randomUUID(),
     polish: input.polish.trim(),
     russian: input.russian.trim(),
@@ -107,5 +116,5 @@ export function createWord(input: WordInput): Word {
       'pl-ru': createProgress(),
       'ru-pl': createProgress()
     }
-  };
+  });
 }
