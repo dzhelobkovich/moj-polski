@@ -14,6 +14,7 @@ import { correctField, importGrammar } from "../grammar";
 import type { GrammarData, Topic, Exercise } from "../grammar";
 import "../Grammar.css";
 import RuleContent from "./RuleContent";
+import { grammarCatalog, practiceTitle } from "../grammarCatalog";
 type Item = { topic: Topic; exercise: Exercise };
 type View =
   | "home"
@@ -36,6 +37,8 @@ export default function Grammar({
   const [view, setView] = useState<View>("home");
   const [group, setGroup] = useState("");
   const [topicId, setTopicId] = useState("");
+  const [catalogId, setCatalogId] = useState("");
+  const [search, setSearch] = useState("");
   const [tab, setTab] = useState("theory");
   const [text, setText] = useState("");
   const [message, setMessage] = useState("");
@@ -61,6 +64,16 @@ export default function Grammar({
   const all = data.topics.flatMap((t) =>
     t.exercises.map((exercise) => ({ topic: t, exercise })),
   );
+  const catalog = grammarCatalog(data.topics);
+  const entry = catalog.find(t => t.id === catalogId);
+  const sources = entry?.sources ?? (topic ? [topic] : []);
+  const sourceIds = sources.map(t => t.id);
+  const topicItems = all.filter(i => sourceIds.includes(i.topic.id));
+  const visibleCatalog = catalog.filter(t => [t.title, t.group, ...t.sources.flatMap(s => [s.title, ...s.rules.map(r => r.title)])].join(" ").toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  function openTopic(t: typeof catalog[number]) {
+    setCatalogId(t.id); setGroup(t.group); setTopicId(t.sources.find(s => s.rules.length)?.id ?? t.sources[0].id);
+    setTab(t.sources.some(s => s.rules.length) ? "theory" : "practice"); setView("topic");
+  }
   const current = session[index];
   const latest = new Map(
     data.attempts.map((a) => [a.topicId + "\0" + a.exerciseId, a]),
@@ -390,7 +403,7 @@ export default function Grammar({
         {heading("Настройки практики")}
         <section className="tip-card">
           <h3>Темы</h3>
-          {data.topics.map((t) => (
+          {data.topics.filter(t => t.exercises.length).map((t) => (
             <label className="g-check" key={t.id}>
               <input
                 type="checkbox"
@@ -403,7 +416,7 @@ export default function Grammar({
                   )
                 }
               />
-              {t.title}
+              {practiceTitle(t)}
             </label>
           ))}
           <label>
@@ -740,8 +753,8 @@ export default function Grammar({
         </article>
         <button
           className="primary-button"
-          disabled={!topic.exercises.length}
-          onClick={() => setup([topic.id])}
+          disabled={!topicItems.length}
+          onClick={() => setup(sourceIds)}
         >
           Начать практику
         </button>
@@ -751,16 +764,16 @@ export default function Grammar({
   if (view === "topic" && topic)
     return (
       <div className="page grammar-page">
-        {heading(topic.title)}
+        {heading(entry?.title ?? topic.title)}
         <p className="muted">
-          {stats(topic)} из {topic.exercises.length} заданий выполнено верно при
+          {topicItems.filter(i => latest.get(key(i))?.correct).length} из {topicItems.length} заданий выполнено верно при
           последней попытке
         </p>
         <div className="g-tabs">
           {[
-            ["theory", "Теория"],
-            ["practice", "Практика"],
-            ["errors", "Ошибки"],
+            ["theory", `Теория · ${sources.reduce((n,t) => n+t.rules.length,0)}`],
+            ["practice", `Практика · ${topicItems.length}`],
+            ["errors", `Ошибки · ${errors.filter(i => sourceIds.includes(i.topic.id)).length}`],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -779,42 +792,41 @@ export default function Grammar({
                 + Добавить
               </button>
             </div>
-            {topic.rules.length ? (
+            {sources.some(t => t.rules.length) ? (
               <section className="g-list">
-                {topic.rules.map((r, i) => (
-                  <div key={i}>
+                {sources.flatMap(t => t.rules.map((r, i) => (
+                  <div key={t.id + ":" + i}>
                     {row(
                       r.title,
                       `${r.content.trim().split(/\s+/).length} слов · теория`,
                       () => {
+                        setTopicId(t.id);
                         setRuleIndex(i);
                         setRuleMenu(false);
                         setView("rule");
                       },
                     )}
                   </div>
-                ))}
+                )))}
               </section>
             ) : (
               <p className="g-empty">Правил пока нет.</p>
             )}
           </>
         ) : tab === "practice" ? (
-          <section className="tip-card">
-            <h3>{topic.exercises.length} заданий</h3>
-            <p className="muted">
-              Введи ответ и получи объяснение после проверки.
-            </p>
-            <button
-              className="primary-button"
-              disabled={!topic.exercises.length}
-              onClick={() => setup([topic.id])}
-            >
-              Начать практику
-            </button>
-          </section>
+          <>
+            <button className="primary-button" disabled={!topicItems.length} onClick={() => setup(sourceIds)}>Вся практика · {topicItems.length}</button>
+            {sources.filter(t => t.exercises.length).map(t => (
+              <section className="tip-card" key={t.id}>
+                <h3>{practiceTitle(t)}</h3>
+                <p className="muted">{stats(t)} из {t.exercises.length} верно</p>
+                <button className="secondary-button" onClick={() => setup([t.id])}>Начать практику</button>
+              </section>
+            ))}
+            {!topicItems.length && <p className="g-empty">Упражнений пока нет.</p>}
+          </>
         ) : (
-          errorList(errors.filter((i) => i.topic.id === topic.id))
+          errorList(errors.filter((i) => sourceIds.includes(i.topic.id)))
         )}
       </div>
     );
@@ -823,21 +835,9 @@ export default function Grammar({
       <div className="page grammar-page">
         {heading(group)}
         <section className="g-list">
-          {data.topics
-            .filter((t) => t.group === group)
-            .map((t) => (
-              <div key={t.id}>
-                {row(
-                  t.title,
-                  `${t.exercises.length} заданий · ${stats(t)} верно`,
-                  () => {
-                    setTopicId(t.id);
-                    setTab("theory");
-                    setView("topic");
-                  },
-                )}
-              </div>
-            ))}
+          {catalog.filter(t => t.group === group).map(t => (
+            <div key={t.id}>{row(t.title, `${t.sources.reduce((n,s) => n+s.rules.length,0)} правил · ${t.sources.reduce((n,s) => n+s.exercises.length,0)} заданий`, () => openTopic(t))}</div>
+          ))}
         </section>
       </div>
     );
@@ -877,13 +877,14 @@ export default function Grammar({
         </button>
       </div>
       <h3>Грамматические темы</h3>
+      <input className="field" type="search" aria-label="Поиск по грамматике" placeholder="Найти тему или правило" value={search} onChange={e => setSearch(e.target.value)} />
       {data.topics.length ? (
         <section className="g-list">
-          {[...new Set(data.topics.map((t) => t.group))].map((g) => (
+          {search.trim() ? visibleCatalog.map(t => <div key={t.id}>{row(t.title, t.group, () => openTopic(t))}</div>) : [...new Set(catalog.map((t) => t.group))].map((g) => (
             <div key={g}>
               {row(
                 g,
-                `${data.topics.filter((t) => t.group === g).length} тем`,
+                `${catalog.filter((t) => t.group === g).length} тем`,
                 () => {
                   setGroup(g);
                   setView("group");
@@ -891,6 +892,7 @@ export default function Grammar({
               )}
             </div>
           ))}
+          {search.trim() && !visibleCatalog.length && <p className="g-empty">Ничего не найдено.</p>}
         </section>
       ) : (
         <section className="tip-card">
