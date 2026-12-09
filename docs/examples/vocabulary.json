@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "words": [
+    {
+      "polish": "czytać",
+      "russian": "читать",
+      "example": "Czytam książkę.",
+      "category": "Глаголы",
+      "conjugation": {
+        "ja": "czytam",
+        "ty": "czytasz",
+        "on": "czyta",
+        "my": "czytamy",
+        "wy": "czytacie",
+        "oni": "czytają"
+      }
+    }
+  ]
+}

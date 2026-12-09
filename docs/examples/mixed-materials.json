@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "words": [
+    {
+      "polish": "czytać",
+      "russian": "читать",
+      "example": "Czytam książkę.",
+      "category": "Глаголы",
+      "conjugation": {
+        "ja": "czytam",
+        "ty": "czytasz",
+        "on": "czyta",
+        "my": "czytamy",
+        "wy": "czytacie",
+        "oni": "czytają"
+      }
+    }
+  ],
+  "topics": [
+    {
+      "id": "example-czytac",
+      "title": "Пример",
+      "group": "Глаголы",
+      "rules": [
+        {
+          "title": "Форма ja",
+          "content": "Ja czytam."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "example-czytac-1",
+          "type": "fill_blank",
+          "question": "Ja ___ książkę.",
+          "fields": [
+            {
+              "hint": "czytać",
+              "answers": [
+                "czytam"
+              ]
+            }
+          ],
+          "explanation": "Ja czytam.",
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

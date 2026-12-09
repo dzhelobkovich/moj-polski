@@ -27,6 +27,7 @@ export default function Materials({
   const [filter, setFilter] = useState("all");
   const [useWords, setUseWords] = useState(true);
   const [useTopics, setUseTopics] = useState(true);
+  const [enrich, setEnrich] = useState(false);
   const [preview, setPreview] = useState<ReturnType<
     typeof prepareImport
   > | null>(null);
@@ -143,7 +144,7 @@ export default function Materials({
   }
   function inspect() {
     try {
-      setPreview(prepareImport(text, data, useWords, useTopics));
+      setPreview(prepareImport(text, data, useWords, useTopics, enrich));
       setBase(data);
       setMessage("");
     } catch (e) {
@@ -231,12 +232,25 @@ export default function Materials({
             />{" "}
             Грамматика
           </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={enrich}
+              onChange={(e) => {
+                setEnrich(e.target.checked);
+                setPreview(null);
+              }}
+            />{" "}
+            Дополнять только пустые поля существующих карточек
+          </label>
           <button onClick={inspect}>Проверить импорт</button>
           {preview && (
             <div>
               <p>
                 Новые слова: {preview.added}; дубликаты: {preview.duplicates};
-                правила: {preview.rules}; упражнения: {preview.exercises}
+                дополнено: {preview.updated}; неоднозначные совпадения:{" "}
+                {preview.conflicts}; правила: {preview.rules}; упражнения:{" "}
+                {preview.exercises}
               </p>
               <button
                 onClick={() =>

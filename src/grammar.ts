@@ -127,7 +127,8 @@ export function importGrammar(text: string, current: GrammarData): GrammarData {
     !obj(x) ||
     x.schemaVersion !== 1 ||
     !Array.isArray(x.topics) ||
-    !x.topics.every(validTopic)
+    !x.topics.every(validTopic) ||
+    new Set(x.topics.map((t) => t.id)).size !== x.topics.length
   )
     throw new Error("Неверный формат: нужен schemaVersion: 1 и topics");
   const topics = [...current.topics];

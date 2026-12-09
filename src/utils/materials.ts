@@ -22,7 +22,7 @@ export function context(data: AppData) {
   return {
     schemaVersion: 1,
     instructions:
-      "Return a material package with schemaVersion: 1, words and/or topics. Use existing topic IDs to append. Never include progress or attempts. Use unique exercise IDs. Words require polish, russian, example, category; optional folder, grammarNote, conjugation (ja,ty,on,my,wy,oni). Avoid existing word pairs and exercise questions. See examples and supported exercise types.",
+      "Return a material package with schemaVersion: 1, words and/or topics. Use existing topic IDs to append. Never include progress or attempts. Use unique exercise IDs. Words require polish, russian, example, category; optional folder, grammarNote, conjugation (ja,ty,on,my,wy,oni). Avoid existing word pairs and exercise questions unless explicitly enriching missing example, grammarNote or conjugation. Existing values are never overwritten. See examples and supported exercise types.",
     exerciseTypes: [
       "fill_blank",
       "conjugation",
@@ -71,6 +71,7 @@ export function prepareImport(
   data: AppData,
   useWords = true,
   useTopics = true,
+  enrich = false,
 ) {
   const x = JSON.parse(text);
   if (
@@ -82,7 +83,9 @@ export function prepareImport(
   const words = [...data.words];
   const keys = new Set(words.map(wordKey));
   let added = 0,
-    duplicates = 0;
+    duplicates = 0,
+    updated = 0,
+    conflicts = 0;
   if (useWords && x.words !== undefined) {
     if (!Array.isArray(x.words)) throw new Error("words должен быть массивом");
     for (const w of x.words) {
@@ -118,7 +121,30 @@ export function prepareImport(
       };
       const k = wordKey(normalizeWord(input));
       if (keys.has(k)) {
-        duplicates++;
+        const matches = words
+          .map((word, i) => ({ word, i }))
+          .filter(({ word }) => wordKey(word) === k);
+        if (!enrich) {
+          duplicates++;
+          continue;
+        }
+        if (matches.length !== 1) {
+          conflicts++;
+          continue;
+        }
+        const { word, i } = matches[0];
+        const incoming = normalizeWord(input);
+        const next = { ...word };
+        if (!word.example.trim() && incoming.example.trim())
+          next.example = incoming.example;
+        if (!word.grammarNote?.trim() && incoming.grammarNote?.trim())
+          next.grammarNote = incoming.grammarNote;
+        if (!word.conjugation && incoming.conjugation)
+          next.conjugation = incoming.conjugation;
+        if (JSON.stringify(next) !== JSON.stringify(word)) {
+          words[i] = next;
+          updated++;
+        } else duplicates++;
         continue;
       }
       keys.add(k);
@@ -138,6 +164,8 @@ export function prepareImport(
     data: { ...data, words, grammar },
     added,
     duplicates,
+    updated,
+    conflicts,
     rules:
       grammar.topics.reduce((n, t) => n + t.rules.length, 0) -
       old.topics.reduce((n, t) => n + t.rules.length, 0),

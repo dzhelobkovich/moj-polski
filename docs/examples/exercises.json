@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "example-czytac",
+      "title": "Пример",
+      "group": "Глаголы",
+      "rules": [],
+      "exercises": [
+        {
+          "id": "example-czytac-1",
+          "type": "fill_blank",
+          "question": "Ja ___ książkę.",
+          "fields": [
+            {
+              "hint": "czytać",
+              "answers": [
+                "czytam"
+              ]
+            }
+          ],
+          "explanation": "Ja czytam.",
+          "tags": []
+        }
+      ]
+    }
+  ]
+}
