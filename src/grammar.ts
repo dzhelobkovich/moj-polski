@@ -22,6 +22,11 @@ export interface Exercise {
   tags: string[];
 }
 export interface Topic {
+  archived?: boolean;
+  favorite?: boolean;
+  catalogKey?: string;
+  catalogTitle?: string;
+  catalogGroup?: string;
   id: string;
   title: string;
   group: string;
@@ -122,13 +127,21 @@ export function importGrammar(text: string, current: GrammarData): GrammarData {
     !obj(x) ||
     x.schemaVersion !== 1 ||
     !Array.isArray(x.topics) ||
-    !x.topics.every(validTopic)
+    !x.topics.every(validTopic) ||
+    new Set(x.topics.map((t) => t.id)).size !== x.topics.length
   )
     throw new Error("Неверный формат: нужен schemaVersion: 1 и topics");
   const topics = [...current.topics];
   for (const t of x.topics) {
     const i = topics.findIndex((a) => a.id === t.id);
-    if (i < 0) topics.push(t);
+    if (i < 0)
+      topics.push({
+        id: t.id,
+        title: t.title,
+        group: t.group,
+        rules: t.rules,
+        exercises: t.exercises,
+      });
     else {
       const old = topics[i];
       const exercises = [...old.exercises];
@@ -144,8 +157,8 @@ export function importGrammar(text: string, current: GrammarData): GrammarData {
       }
       topics[i] = {
         ...old,
-        title: t.title,
-        group: t.group,
+        title: old.title,
+        group: old.group,
         rules: [
           ...old.rules,
           ...t.rules.filter(

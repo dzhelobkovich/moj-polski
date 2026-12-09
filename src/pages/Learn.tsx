@@ -1,6 +1,6 @@
-import WordDetails from '../components/WordDetails';
-import { folderOf } from '../utils/wordDetails';
-import { useState, useEffect } from 'react';
+import WordDetails from "../components/WordDetails";
+import { folderOf } from "../utils/wordDetails";
+import { useState, useEffect } from "react";
 
 import {
   Layers,
@@ -12,8 +12,8 @@ import {
   Check,
   ArrowRight,
   RotateCcw,
-  CircleCheck
-} from 'lucide-react';
+  CircleCheck,
+} from "lucide-react";
 
 import type {
   Word,
@@ -22,32 +22,29 @@ import type {
   Direction,
   TrainingSource,
   TrainingSettings,
-  TrainingResult
-} from '../types';
+  TrainingResult,
+} from "../types";
 
 import {
   getTrainingWords,
   getQuestion,
   getAnswer,
   checkAnswer,
-  getTestOptions
-} from '../utils/training';
+  getTestOptions,
+} from "../utils/training";
 
-import {
-  calculateReview,
-  formatInterval
-} from '../utils/repetition';
+import { calculateReview, formatInterval } from "../utils/repetition";
 
 import {
   speakPolish,
   stopSpeech,
   loadSpeechRate,
-  saveSpeechRate
-} from '../utils/speech';
+  saveSpeechRate,
+} from "../utils/speech";
 
-import type { SpeechRate } from '../utils/speech';
+import type { SpeechRate } from "../utils/speech";
 
-import '../Learn.css';
+import "../Learn.css";
 
 interface Props {
   words: Word[];
@@ -56,185 +53,150 @@ interface Props {
     wordId: string,
     direction: Direction,
     rating: Rating,
-    mode: LearningMode
+    mode: LearningMode,
   ) => void;
 
   onOpenDictionary: () => void;
 }
 
-
 const modes = [
   {
-    id: 'flashcards',
-    title: 'Карточки',
-    description: 'Запоминай слова и выражения',
-    icon: Layers
+    id: "flashcards",
+    title: "Карточки",
+    description: "Запоминай слова и выражения",
+    icon: Layers,
   },
   {
-    id: 'writing',
-    title: 'Письмо',
-    description: 'Вводи перевод самостоятельно',
-    icon: Keyboard
+    id: "writing",
+    title: "Письмо",
+    description: "Вводи перевод самостоятельно",
+    icon: Keyboard,
   },
   {
-    id: 'test',
-    title: 'Тест',
-    description: 'Выбирай правильный перевод',
-    icon: ListChecks
+    id: "test",
+    title: "Тест",
+    description: "Выбирай правильный перевод",
+    icon: ListChecks,
   },
   {
-    id: 'listening',
-    title: 'Диктант',
-    description: 'Слушай и записывай на польском',
-    icon: Headphones
-  }
+    id: "listening",
+    title: "Диктант",
+    description: "Слушай и записывай на польском",
+    icon: Headphones,
+  },
 ] as const;
-
 
 const ratings = [
-  { id: 'again', label: 'Не помню' },
-  { id: 'hard', label: 'С трудом' },
-  { id: 'good', label: 'Помню' },
-  { id: 'easy', label: 'Легко' }
+  { id: "again", label: "Не помню" },
+  { id: "hard", label: "С трудом" },
+  { id: "good", label: "Помню" },
+  { id: "easy", label: "Легко" },
 ] as const;
 
-const polishLetters = [
-  'ą', 'ć', 'ę', 'ł', 'ń',
-  'ó', 'ś', 'ź', 'ż'
-];
+const polishLetters = ["ą", "ć", "ę", "ł", "ń", "ó", "ś", "ź", "ż"];
 
-export default function Learn({
-  words,
-  onReview,
-  onOpenDictionary
-}: Props) {
-  const [settings, setSettings] =
-    useState<TrainingSettings>({
-      mode: 'flashcards',
-      direction: 'ru-pl',
-      source: 'due',
-      category: '',
-      limit: 20
-    });
+export default function Learn({ words, onReview, onOpenDictionary }: Props) {
+  const [settings, setSettings] = useState<TrainingSettings>({
+    mode: "flashcards",
+    direction: "ru-pl",
+    source: "due",
+    category: "",
+    limit: 20,
+  });
 
-  const [stage, setStage] =
-    useState<'setup' | 'training' | 'finished'>(
-      'setup'
-    );
+  const [stage, setStage] = useState<"setup" | "training" | "finished">(
+    "setup",
+  );
 
-  const [session, setSession] =
-    useState<Word[]>([]);
+  const [session, setSession] = useState<Word[]>([]);
 
   const [index, setIndex] = useState(0);
 
-  const [revealed, setRevealed] =
-    useState(false);
+  const [revealed, setRevealed] = useState(false);
 
-  const [answer, setAnswer] = useState('');
+  const [answer, setAnswer] = useState("");
 
-  const [checked, setChecked] =
-    useState(false);
+  const [checked, setChecked] = useState(false);
 
-  const [correct, setCorrect] =
-    useState(false);
+  const [correct, setCorrect] = useState(false);
 
-  const [options, setOptions] =
-    useState<string[]>([]);
+  const [options, setOptions] = useState<string[]>([]);
 
-  const [results, setResults] =
-    useState<TrainingResult[]>([]);
+  const [results, setResults] = useState<TrainingResult[]>([]);
 
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
 
+  const [speechRate, setSpeechRate] = useState<SpeechRate>(loadSpeechRate);
 
-const [speechRate, setSpeechRate] =
-  useState<SpeechRate>(loadSpeechRate);
+  const isListening =
+    settings.mode === "listening" || settings.mode === "listening-translation";
 
-const isListening =
-  settings.mode === 'listening' ||
-  settings.mode === 'listening-translation';
+  useEffect(() => {
+    saveSpeechRate(speechRate);
+  }, [speechRate]);
 
-useEffect(() => {
-  saveSpeechRate(speechRate);
-}, [speechRate]);
+  useEffect(() => {
+    return () => stopSpeech();
+  }, []);
 
-useEffect(() => {
-  return () => stopSpeech();
-}, []);
-
-function getExpectedAnswer(word: Word): string {
-  if (settings.mode === 'listening') {
-    return word.polish;
-  }
-
-  if (settings.mode === 'listening-translation') {
-    return word.russian;
-  }
-
-  return getAnswer(word, direction);
-}
-
-
-  const categories = [...new Set(
-    words.map(word => word.category)
-  )].sort();
-
-const direction: Direction =
-  settings.mode === 'listening'
-    ? 'ru-pl'
-    : settings.mode === 'listening-translation'
-      ? 'pl-ru'
-      : settings.direction;
-
-  const availableWords = getTrainingWords(
-    words,
-    {
-      ...settings,
-      direction,
-      limit: 0
+  function getExpectedAnswer(word: Word): string {
+    if (settings.mode === "listening") {
+      return word.polish;
     }
-  );
+
+    if (settings.mode === "listening-translation") {
+      return word.russian;
+    }
+
+    return getAnswer(word, direction);
+  }
+
+  const categories = [...new Set(words.map((word) => word.category))].sort();
+
+  const direction: Direction =
+    settings.mode === "listening"
+      ? "ru-pl"
+      : settings.mode === "listening-translation"
+        ? "pl-ru"
+        : settings.direction;
+
+  const availableWords = getTrainingWords(words, {
+    ...settings,
+    direction,
+    limit: 0,
+  });
 
   const currentWord = session[index];
 
   function selectMode(mode: LearningMode) {
     stopSpeech();
-    setSettings(previous => ({
+    setSettings((previous) => ({
       ...previous,
-      mode
+      mode,
     }));
 
-    setMessage('');
+    setMessage("");
   }
 
   function prepareQuestion(word: Word) {
-    setAnswer('');
+    setAnswer("");
     setChecked(false);
     setCorrect(false);
     setRevealed(false);
 
-    setOptions(
-      getTestOptions(
-        word,
-        words,
-        direction
-      )
-    );
+    setOptions(getTestOptions(word, words, direction));
   }
 
-  function startTraining(
-    selectedWords?: Word[]
-  ) {
-    const selected = selectedWords ??
+  function startTraining(selectedWords?: Word[]) {
+    const selected =
+      selectedWords ??
       getTrainingWords(words, {
         ...settings,
-        direction
+        direction,
       });
 
     if (selected.length === 0) {
-      setMessage(
-        'Нет слов для выбранной тренировки.'
-      );
+      setMessage("Нет слов для выбранной тренировки.");
 
       return;
     }
@@ -243,24 +205,21 @@ const direction: Direction =
     setSession(selected);
     setIndex(0);
     setResults([]);
-    setMessage('');
+    setMessage("");
 
     prepareQuestion(selected[0]);
 
-    setStage('training');
+    setStage("training");
   }
 
   function closeTraining() {
-    if (
-      stage === 'training' &&
-      !window.confirm('Завершить тренировку?')
-    ) {
+    if (stage === "training" && !window.confirm("Завершить тренировку?")) {
       return;
     }
 
     stopSpeech();
-    setStage('setup');
-    setMessage('');
+    setStage("setup");
+    setMessage("");
   }
 
   function rateWord(rating: Rating) {
@@ -269,25 +228,20 @@ const direction: Direction =
       return;
     }
 
-    onReview(
-      currentWord.id,
-      direction,
-      rating,
-      settings.mode
-    );
+    onReview(currentWord.id, direction, rating, settings.mode);
 
-    setResults(previous => [
+    setResults((previous) => [
       ...previous,
       {
         wordId: currentWord.id,
-        rating
-      }
+        rating,
+      },
     ]);
 
     const nextIndex = index + 1;
 
     if (nextIndex >= session.length) {
-      setStage('finished');
+      setStage("finished");
       return;
     }
 
@@ -296,57 +250,42 @@ const direction: Direction =
     prepareQuestion(session[nextIndex]);
   }
 
-  function verifyAnswer(
-    value = answer
-  ) {
-    if (
-      !currentWord ||
-      !value.trim() ||
-      checked
-    ) {
+  function verifyAnswer(value = answer) {
+    if (!currentWord || !value.trim() || checked) {
       return;
     }
 
-const expected = getExpectedAnswer(currentWord);
+    const expected = getExpectedAnswer(currentWord);
 
     stopSpeech();
     setAnswer(value);
 
-    setCorrect(
-      checkAnswer(value, expected)
-    );
+    setCorrect(checkAnswer(value, expected));
 
     setChecked(true);
   }
 
-function pronounce(text: string) {
-  setMessage('');
+  function pronounce(text: string) {
+    setMessage("");
 
-  if (!speakPolish(text, speechRate)) {
-    setMessage(
-      'Озвучка недоступна на устройстве.'
-    );
+    if (!speakPolish(text, speechRate)) {
+      setMessage("Озвучка недоступна на устройстве.");
+    }
   }
-}
 
   function retryMistakes() {
     const missedIds = new Set(
       results
-        .filter(result =>
-          result.rating === 'again' ||
-          result.rating === 'hard'
+        .filter(
+          (result) => result.rating === "again" || result.rating === "hard",
         )
-        .map(result => result.wordId)
+        .map((result) => result.wordId),
     );
 
-    startTraining(
-      words.filter(word =>
-        missedIds.has(word.id)
-      )
-    );
+    startTraining(words.filter((word) => missedIds.has(word.id)));
   }
 
-  if (stage === 'setup') {
+  if (stage === "setup") {
     return (
       <div className="page training-page">
         <div className="section-heading">
@@ -357,22 +296,16 @@ function pronounce(text: string) {
         </div>
 
         <div className="mode-list">
-          {modes.map(mode => {
+          {modes.map((mode) => {
             const Icon = mode.icon;
 
             return (
               <button
                 key={mode.id}
-                className={
-                  `mode-item ${
-                    settings.mode === mode.id
-                      ? 'selected'
-                      : ''
-                  }`
-                }
-                onClick={() =>
-                  selectMode(mode.id)
-                }
+                className={`mode-item ${
+                  settings.mode === mode.id ? "selected" : ""
+                }`}
+                onClick={() => selectMode(mode.id)}
               >
                 <div className="mode-icon">
                   <Icon size={22} />
@@ -384,9 +317,7 @@ function pronounce(text: string) {
                 </div>
 
                 <div className="radio-indicator">
-                  {settings.mode === mode.id && (
-                    <Check size={14} />
-                  )}
+                  {settings.mode === mode.id && <Check size={14} />}
                 </div>
               </button>
             );
@@ -399,15 +330,11 @@ function pronounce(text: string) {
 
             <div className="segmented">
               <button
-                className={
-                  settings.direction === 'ru-pl'
-                    ? 'selected'
-                    : ''
-                }
+                className={settings.direction === "ru-pl" ? "selected" : ""}
                 onClick={() =>
                   setSettings({
                     ...settings,
-                    direction: 'ru-pl'
+                    direction: "ru-pl",
                   })
                 }
               >
@@ -415,15 +342,11 @@ function pronounce(text: string) {
               </button>
 
               <button
-                className={
-                  settings.direction === 'pl-ru'
-                    ? 'selected'
-                    : ''
-                }
+                className={settings.direction === "pl-ru" ? "selected" : ""}
                 onClick={() =>
                   setSettings({
                     ...settings,
-                    direction: 'pl-ru'
+                    direction: "pl-ru",
                   })
                 }
               >
@@ -433,58 +356,48 @@ function pronounce(text: string) {
           </section>
         )}
 
+        {isListening && (
+          <section className="training-section">
+            <h3>Скорость произношения</h3>
 
+            <div className="speech-settings">
+              <div className="speech-speed-grid">
+                {(
+                  [
+                    { rate: 0.6, label: "Медленно" },
+                    { rate: 0.85, label: "Учебная" },
+                    { rate: 1, label: "Естественно" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.rate}
+                    type="button"
+                    className={`speech-speed-button ${
+                      speechRate === item.rate ? "selected" : ""
+                    }`}
+                    onClick={() => {
+                      stopSpeech();
+                      setSpeechRate(item.rate);
+                    }}
+                  >
+                    <strong>{item.rate === 1 ? "1.0" : item.rate}×</strong>
 
-{isListening && (
-  <section className="training-section">
-    <h3>Скорость произношения</h3>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
 
-    <div className="speech-settings">
-      <div className="speech-speed-grid">
-        {([
-          { rate: 0.6, label: 'Медленно' },
-          { rate: 0.85, label: 'Учебная' },
-          { rate: 1, label: 'Естественно' }
-        ] as const).map(item => (
-          <button
-            key={item.rate}
-            type="button"
-            className={
-              `speech-speed-button ${
-                speechRate === item.rate
-                  ? 'selected'
-                  : ''
-              }`
-            }
-            onClick={() => {
-              stopSpeech();
-              setSpeechRate(item.rate);
-            }}
-          >
-            <strong>
-              {item.rate === 1 ? '1.0' : item.rate}×
-            </strong>
-
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </div>
-
-      <button
-        type="button"
-        className="speech-preview"
-        onClick={() =>
-          pronounce('Dzień dobry! Jak się masz?')
-        }
-      >
-        <Volume2 size={18} />
-        Проверить произношение
-      </button>
-    </div>
-  </section>
-)}
-
-
+              <button
+                type="button"
+                className="speech-preview"
+                onClick={() => pronounce("Dzień dobry! Jak się masz?")}
+              >
+                <Volume2 size={18} />
+                Проверить произношение
+              </button>
+            </div>
+          </section>
+        )}
 
         <section className="training-section">
           <h3>Настройки</h3>
@@ -495,31 +408,22 @@ function pronounce(text: string) {
 
               <select
                 value={settings.source}
-                onChange={event => {
+                onChange={(event) => {
                   setSettings({
                     ...settings,
-                    source: event.target
-                      .value as TrainingSource
+                    source: event.target.value as TrainingSource,
                   });
 
-                  setMessage('');
+                  setMessage("");
                 }}
               >
-                <option value="due">
-                  К повторению
-                </option>
+                <option value="due">К повторению</option>
 
-                <option value="new">
-                  Новые
-                </option>
+                <option value="new">Новые</option>
 
-                <option value="difficult">
-                  Сложные
-                </option>
+                <option value="difficult">Сложные</option>
 
-                <option value="all">
-                  Все слова
-                </option>
+                <option value="all">Все слова</option>
               </select>
             </label>
 
@@ -528,25 +432,34 @@ function pronounce(text: string) {
 
               <select
                 value={settings.category}
-                onChange={event =>
+                onChange={(event) =>
                   setSettings({
                     ...settings,
-                    category: event.target.value
+                    category: event.target.value,
                   })
                 }
               >
-                <option value="">
-                  Все категории
-                </option>
+                <option value="">Все категории</option>
 
-                {[...new Set(words.map(w=>folderOf(w.category,w.folder)))].sort().map(folder => <optgroup key={folder} label={folder}>{categories.filter(category=>words.some(w=>w.category===category && folderOf(w.category,w.folder)===folder)).map(category => (
-                  <option
-                    key={category}
-                    value={category}
-                  >
-                    {category}
-                  </option>
-                ))}</optgroup>)}
+                {[...new Set(words.map((w) => folderOf(w.category, w.folder)))]
+                  .sort()
+                  .map((folder) => (
+                    <optgroup key={folder} label={folder}>
+                      {categories
+                        .filter((category) =>
+                          words.some(
+                            (w) =>
+                              w.category === category &&
+                              folderOf(w.category, w.folder) === folder,
+                          ),
+                        )
+                        .map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
               </select>
             </label>
 
@@ -555,12 +468,10 @@ function pronounce(text: string) {
 
               <select
                 value={settings.limit}
-                onChange={event =>
+                onChange={(event) =>
                   setSettings({
                     ...settings,
-                    limit: Number(
-                      event.target.value
-                    )
+                    limit: Number(event.target.value),
                   })
                 }
               >
@@ -578,17 +489,10 @@ function pronounce(text: string) {
           Доступно слов: {availableWords.length}
         </p>
 
-        {message && (
-          <div className="message">
-            {message}
-          </div>
-        )}
+        {message && <div className="message">{message}</div>}
 
         {words.length === 0 ? (
-          <button
-            className="primary-button"
-            onClick={onOpenDictionary}
-          >
+          <button className="primary-button" onClick={onOpenDictionary}>
             Добавить слова
           </button>
         ) : (
@@ -605,20 +509,15 @@ function pronounce(text: string) {
     );
   }
 
-  if (stage === 'finished') {
+  if (stage === "finished") {
     const remembered = results.filter(
-      result =>
-        result.rating === 'good' ||
-        result.rating === 'easy'
+      (result) => result.rating === "good" || result.rating === "easy",
     ).length;
 
-    const missed =
-      results.length - remembered;
+    const missed = results.length - remembered;
 
     const percentage = results.length
-      ? Math.round(
-          remembered / results.length * 100
-        )
+      ? Math.round((remembered / results.length) * 100)
       : 0;
 
     return (
@@ -630,13 +529,9 @@ function pronounce(text: string) {
 
           <h2>Тренировка завершена</h2>
 
-          <strong className="result-percentage">
-            {percentage}%
-          </strong>
+          <strong className="result-percentage">{percentage}%</strong>
 
-          <p className="muted">
-            Уверенно вспомнила слова
-          </p>
+          <p className="muted">Уверенно вспомнила слова</p>
         </section>
 
         <div className="stats-grid">
@@ -652,19 +547,13 @@ function pronounce(text: string) {
         </div>
 
         {missed > 0 && (
-          <button
-            className="primary-button"
-            onClick={retryMistakes}
-          >
+          <button className="primary-button" onClick={retryMistakes}>
             <RotateCcw size={19} />
             Повторить сложные слова
           </button>
         )}
 
-        <button
-          className="secondary-button"
-          onClick={() => setStage('setup')}
-        >
+        <button className="secondary-button" onClick={() => setStage("setup")}>
           Новая тренировка
         </button>
       </div>
@@ -675,15 +564,11 @@ function pronounce(text: string) {
     return null;
   }
 
-  const question = getQuestion(
-    currentWord,
-    direction
-  );
+  const question = getQuestion(currentWord, direction);
 
   const expected = getExpectedAnswer(currentWord);
 
-  const progress =
-    index / session.length * 100;
+  const progress = (index / session.length) * 100;
 
   return (
     <div className="page active-training">
@@ -700,40 +585,31 @@ function pronounce(text: string) {
           {index + 1} из {session.length}
         </span>
 
-        <span className="session-counter">
-          {Math.round(progress)}%
-        </span>
+        <span className="session-counter">{Math.round(progress)}%</span>
       </div>
 
       <div className="session-progress">
         <div
           style={{
-            width: `${progress}%`
+            width: `${progress}%`,
           }}
         />
       </div>
 
       <div className="session-label">
-  {settings.mode === 'listening'
-    ? 'ДИКТАНТ'
-    : settings.mode === 'listening-translation'
-      ? 'ПОНИМАНИЕ НА СЛУХ'
-      : direction === 'ru-pl'
-        ? 'РУССКИЙ → ПОЛЬСКИЙ'
-        : 'ПОЛЬСКИЙ → РУССКИЙ'}
-</div>
+        {settings.mode === "listening"
+          ? "ДИКТАНТ"
+          : settings.mode === "listening-translation"
+            ? "ПОНИМАНИЕ НА СЛУХ"
+            : direction === "ru-pl"
+              ? "РУССКИЙ → ПОЛЬСКИЙ"
+              : "ПОЛЬСКИЙ → РУССКИЙ"}
+      </div>
 
-      {settings.mode === 'flashcards' && (
+      {settings.mode === "flashcards" && (
         <>
-          <button
-            className="flashcard"
-            onClick={() =>
-              setRevealed(!revealed)
-            }
-          >
-            <span className="muted">
-              Переведи слово
-            </span>
+          <button className="flashcard" onClick={() => setRevealed(!revealed)}>
+            <span className="muted">Переведи слово</span>
 
             <h2>{question}</h2>
 
@@ -741,31 +617,22 @@ function pronounce(text: string) {
               <>
                 <div className="flashcard-divider" />
 
-                <h2 className="flashcard-answer">
-                  {expected}
-                </h2>
+                <h2 className="flashcard-answer">{expected}</h2>
 
                 <WordDetails word={currentWord} />
                 {currentWord.example && (
-                  <p className="flashcard-example">
-                    {currentWord.example}
-                  </p>
+                  <p className="flashcard-example">{currentWord.example}</p>
                 )}
               </>
             ) : (
-              <span className="flip-hint">
-                Нажми, чтобы перевернуть
-              </span>
+              <span className="flip-hint">Нажми, чтобы перевернуть</span>
             )}
           </button>
 
-          {(revealed ||
-            direction === 'pl-ru') && (
+          {(revealed || direction === "pl-ru") && (
             <button
               className="secondary-button"
-              onClick={() =>
-                pronounce(currentWord.polish)
-              }
+              onClick={() => pronounce(currentWord.polish)}
             >
               <Volume2 size={20} />
               Произношение
@@ -774,30 +641,21 @@ function pronounce(text: string) {
 
           {revealed ? (
             <div className="rating-grid">
-              {ratings.map(rating => {
-                const interval =
-                  calculateReview(
-                    currentWord.progress[direction],
-                    rating.id
-                  ).interval;
+              {ratings.map((rating) => {
+                const interval = calculateReview(
+                  currentWord.progress[direction],
+                  rating.id,
+                ).interval;
 
                 return (
                   <button
                     key={rating.id}
-                    className={
-                      `rating-button ${rating.id}`
-                    }
-                    onClick={() =>
-                      rateWord(rating.id)
-                    }
+                    className={`rating-button ${rating.id}`}
+                    onClick={() => rateWord(rating.id)}
                   >
-                    <strong>
-                      {rating.label}
-                    </strong>
+                    <strong>{rating.label}</strong>
 
-                    <span>
-                      {formatInterval(interval)}
-                    </span>
+                    <span>{formatInterval(interval)}</span>
                   </button>
                 );
               })}
@@ -813,106 +671,87 @@ function pronounce(text: string) {
         </>
       )}
 
-      {settings.mode !== 'flashcards' && (
+      {settings.mode !== "flashcards" && (
         <>
-          
-<section className="question-card">
-  {isListening ? (
-    <>
-      <button
-        className="listen-button"
-        onClick={() => pronounce(currentWord.polish)}
-        aria-label="Прослушать слово"
-      >
-        <Volume2 size={38} />
-      </button>
+          <section className="question-card">
+            {isListening ? (
+              <>
+                <button
+                  className="listen-button"
+                  onClick={() => pronounce(currentWord.polish)}
+                  aria-label="Прослушать слово"
+                >
+                  <Volume2 size={38} />
+                </button>
 
-      <h3 className="listening-title">
-        {settings.mode === 'listening'
-          ? 'Прослушай и напиши слово'
-          : 'Прослушай и переведи слово'}
-      </h3>
+                <h3 className="listening-title">
+                  {settings.mode === "listening"
+                    ? "Прослушай и напиши слово"
+                    : "Прослушай и переведи слово"}
+                </h3>
 
-      <p>
-        {settings.mode === 'listening'
-          ? 'Ответ на польском'
-          : 'Ответ на русском'}
-      </p>
+                <p>
+                  {settings.mode === "listening"
+                    ? "Ответ на польском"
+                    : "Ответ на русском"}
+                </p>
 
-      <div className="inline-speed-control">
-        {([0.6, 0.85, 1] as const).map(rate => (
-          <button
-            key={rate}
-            type="button"
-            className={
-              speechRate === rate ? 'selected' : ''
-            }
-            onClick={() => {
-              setSpeechRate(rate);
-              stopSpeech();
-            }}
-          >
-            {rate === 1 ? '1.0' : rate}×
-          </button>
-        ))}
-      </div>
+                <div className="inline-speed-control">
+                  {([0.6, 0.85, 1] as const).map((rate) => (
+                    <button
+                      key={rate}
+                      type="button"
+                      className={speechRate === rate ? "selected" : ""}
+                      onClick={() => {
+                        setSpeechRate(rate);
+                        stopSpeech();
+                      }}
+                    >
+                      {rate === 1 ? "1.0" : rate}×
+                    </button>
+                  ))}
+                </div>
 
-      <span className="listening-hint">
-        Можно прослушивать несколько раз
-      </span>
-    </>
-  ) : (
-    <>
-      <span className="muted">
-        Переведи
-      </span>
+                <span className="listening-hint">
+                  Можно прослушивать несколько раз
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="muted">Переведи</span>
 
-      <h2>{question}</h2>
-    </>
-  )}
-</section>
+                <h2>{question}</h2>
+              </>
+            )}
+          </section>
 
-          {settings.mode === 'test' ? (
+          {settings.mode === "test" ? (
             <div className="test-options">
-              {options.map(option => {
-                const isCorrect = checkAnswer(
-                  option,
-                  expected
-                );
+              {options.map((option) => {
+                const isCorrect = checkAnswer(option, expected);
 
-                const isSelected =
-                  answer === option;
+                const isSelected = answer === option;
 
                 const state = checked
                   ? isCorrect
-                    ? 'correct'
+                    ? "correct"
                     : isSelected
-                      ? 'incorrect'
-                      : ''
-                  : '';
+                      ? "incorrect"
+                      : ""
+                  : "";
 
                 return (
                   <button
                     key={option}
-                    className={
-                      `test-option ${state}`
-                    }
+                    className={`test-option ${state}`}
                     disabled={checked}
-                    onClick={() =>
-                      verifyAnswer(option)
-                    }
+                    onClick={() => verifyAnswer(option)}
                   >
                     {option}
 
-                    {checked && isCorrect && (
-                      <Check size={19} />
-                    )}
+                    {checked && isCorrect && <Check size={19} />}
 
-                    {checked &&
-                      isSelected &&
-                      !isCorrect && (
-                        <X size={19} />
-                      )}
+                    {checked && isSelected && !isCorrect && <X size={19} />}
                   </button>
                 );
               })}
@@ -920,7 +759,7 @@ function pronounce(text: string) {
           ) : (
             <form
               className="writing-form"
-              onSubmit={event => {
+              onSubmit={(event) => {
                 event.preventDefault();
                 verifyAnswer();
               }}
@@ -934,35 +773,23 @@ function pronounce(text: string) {
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                lang={
-                  direction === 'ru-pl'
-                    ? 'pl'
-                    : 'ru'
-                }
-                onChange={event =>
-                  setAnswer(event.target.value)
-                }
+                lang={direction === "ru-pl" ? "pl" : "ru"}
+                onChange={(event) => setAnswer(event.target.value)}
               />
 
-              {direction === 'ru-pl' &&
-                !checked && (
-                  <div className="polish-keyboard">
-                    {polishLetters.map(letter => (
-                      <button
-                        type="button"
-                        key={letter}
-                        onClick={() =>
-                          setAnswer(
-                            previous =>
-                              previous + letter
-                          )
-                        }
-                      >
-                        {letter}
-                      </button>
-                    ))}
-                  </div>
-                )}
+              {direction === "ru-pl" && !checked && (
+                <div className="polish-keyboard">
+                  {polishLetters.map((letter) => (
+                    <button
+                      type="button"
+                      key={letter}
+                      onClick={() => setAnswer((previous) => previous + letter)}
+                    >
+                      {letter}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {!checked && (
                 <button
@@ -992,41 +819,31 @@ function pronounce(text: string) {
           {checked && (
             <>
               <div
-                className={
-                  `answer-feedback ${
-                    correct
-                      ? 'correct'
-                      : 'incorrect'
-                  }`
-                }
+                className={`answer-feedback ${
+                  correct ? "correct" : "incorrect"
+                }`}
               >
-                <strong>
-                  {correct
-                    ? 'Правильно!'
-                    : 'Правильный ответ'}
-                </strong>
+                <strong>{correct ? "Правильно!" : "Правильный ответ"}</strong>
 
                 <h3>{expected}</h3>
 
                 {isListening && (
                   <div className="listening-answer-details">
-                    {settings.mode === 'listening'
-                      ? <span>{currentWord.russian}</span>
-                      : <strong>{currentWord.polish}</strong>}
+                    {settings.mode === "listening" ? (
+                      <span>{currentWord.russian}</span>
+                    ) : (
+                      <strong>{currentWord.polish}</strong>
+                    )}
                   </div>
                 )}
 
                 <WordDetails word={currentWord} />
-                {currentWord.example && (
-                  <p>{currentWord.example}</p>
-                )}
+                {currentWord.example && <p>{currentWord.example}</p>}
               </div>
 
               <button
                 className="secondary-button"
-                onClick={() =>
-                  pronounce(currentWord.polish)
-                }
+                onClick={() => pronounce(currentWord.polish)}
               >
                 <Volume2 size={20} />
                 Прослушать
@@ -1034,11 +851,7 @@ function pronounce(text: string) {
 
               <button
                 className="primary-button"
-                onClick={() =>
-                  rateWord(
-                    correct ? 'good' : 'again'
-                  )
-                }
+                onClick={() => rateWord(correct ? "good" : "again")}
               >
                 Далее
                 <ArrowRight size={19} />
@@ -1048,11 +861,7 @@ function pronounce(text: string) {
         </>
       )}
 
-      {message && (
-        <div className="message">
-          {message}
-        </div>
-      )}
+      {message && <div className="message">{message}</div>}
     </div>
   );
 }

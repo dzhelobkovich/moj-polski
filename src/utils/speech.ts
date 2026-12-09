@@ -1,13 +1,10 @@
-
 export type SpeechRate = 0.6 | 0.85 | 1;
 
-const SPEED_KEY = 'moj-polski-speech-rate';
+const SPEED_KEY = "moj-polski-speech-rate";
 
 export function loadSpeechRate(): SpeechRate {
   try {
-    const saved = Number(
-      localStorage.getItem(SPEED_KEY)
-    );
+    const saved = Number(localStorage.getItem(SPEED_KEY));
 
     if (saved === 0.6 || saved === 0.85 || saved === 1) {
       return saved;
@@ -29,9 +26,9 @@ export function saveSpeechRate(rate: SpeechRate): void {
 
 export function speakPolish(
   text: string,
-  rate: SpeechRate = loadSpeechRate()
+  rate: SpeechRate = loadSpeechRate(),
 ): boolean {
-  if (!('speechSynthesis' in window)) {
+  if (!("speechSynthesis" in window)) {
     return false;
   }
 
@@ -43,20 +40,19 @@ export function speakPolish(
 
   const utterance = new SpeechSynthesisUtterance(text);
 
-  utterance.lang = 'pl-PL';
+  utterance.lang = "pl-PL";
   utterance.rate = rate;
   utterance.pitch = 1;
   utterance.volume = 1;
 
   const voices = window.speechSynthesis.getVoices();
 
-  const polishVoices = voices.filter(
-    voice => voice.lang.toLowerCase().startsWith('pl')
+  const polishVoices = voices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("pl"),
   );
 
   const polishVoice =
-    polishVoices.find(voice => voice.localService) ||
-    polishVoices[0];
+    polishVoices.find((voice) => voice.localService) || polishVoices[0];
 
   if (polishVoice) {
     utterance.voice = polishVoice;
@@ -68,7 +64,7 @@ export function speakPolish(
 }
 
 export function stopSpeech(): void {
-  if ('speechSynthesis' in window) {
+  if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
 }

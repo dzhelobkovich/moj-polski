@@ -1,8 +1,8 @@
-import WordDetails from '../components/WordDetails';
-import { folderOf, persons, normalizeWord } from '../utils/wordDetails';
-import type { Conjugation } from '../utils/wordDetails';
+import WordDetails from "../components/WordDetails";
+import { folderOf, persons, normalizeWord } from "../utils/wordDetails";
+import type { Conjugation } from "../utils/wordDetails";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 import {
   Search,
@@ -13,45 +13,39 @@ import {
   Trash2,
   X,
   BookOpen,
-  CheckCircle
-} from 'lucide-react';
+  CheckCircle,
+} from "lucide-react";
 
-import { createWord } from '../types';
+import { createWord } from "../types";
 
-import type {
-  Word,
-  WordInput
-} from '../types';
+import type { Word, WordInput } from "../types";
 
-import {
-  importWords,
-  importWordsFromFile
-} from '../utils/importWords';
+import { importWords, importWordsFromFile } from "../utils/importWords";
 
-import type { ImportResult } from '../utils/importWords';
+import type { ImportResult } from "../utils/importWords";
 
-import { speakPolish } from '../utils/speech';
-import { getWordStatus } from '../utils/repetition';
+import { speakPolish } from "../utils/speech";
+import { getWordStatus } from "../utils/repetition";
 
 interface Props {
   words: Word[];
   onChange: (words: Word[]) => void;
-  modal: 'add' | 'import' | null;
+  modal: "add" | "import" | null;
   onCloseModal: () => void;
-  onOpenModal: (modal: 'add' | 'import') => void;
+  onOpenModal: (modal: "add" | "import") => void;
 }
 
 const emptyForm: WordInput = {
-  polish: '',
-  russian: '',
-  example: '',
-  category: ''
+  polish: "",
+  russian: "",
+  example: "",
+  category: "",
 };
 
 const statusLabels = {
-  new: 'Новое',
-  learning: 'В процессе',
-  mastered: 'Изучено'
+  new: "Новое",
+  learning: "В процессе",
+  mastered: "Изучено",
 };
 
 export default function Dictionary({
@@ -59,45 +53,45 @@ export default function Dictionary({
   onChange,
   modal,
   onCloseModal,
-  onOpenModal
+  onOpenModal,
 }: Props) {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('');
-  const [folder, setFolder] = useState('');
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [folder, setFolder] = useState("");
   const [showAll, setShowAll] = useState(false);
-  const [moveTo, setMoveTo] = useState('');
+  const [moveTo, setMoveTo] = useState("");
   const [form, setForm] = useState<WordInput>(emptyForm);
 
-  const [editingId, setEditingId] =
-    useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
-  const [importText, setImportText] = useState('');
-  const [importCategory, setImportCategory] = useState('');
+  const [importText, setImportText] = useState("");
+  const [importCategory, setImportCategory] = useState("");
   const [result, setResult] = useState<ImportResult | null>(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
 
-  const categories = [...new Set(
-    words.map(word => word.category)
-  )].sort();
+  const categories = [...new Set(words.map((word) => word.category))].sort();
 
-  const folders = [...new Set(words.map(w=>folderOf(w.category,w.folder)))].sort();
+  const folders = [
+    ...new Set(words.map((w) => folderOf(w.category, w.folder))),
+  ].sort();
   const query = search.trim().toLowerCase();
 
-  const filteredWords = words.filter(word => {
+  const filteredWords = words.filter((word) => {
     const matchesSearch =
       word.polish.toLowerCase().includes(query) ||
       word.russian.toLowerCase().includes(query);
 
     const matchesCategory =
-      (!category || word.category === category) && (!folder || folderOf(word.category,word.folder)===folder);
+      (!category || word.category === category) &&
+      (!folder || folderOf(word.category, word.folder) === folder);
 
-    return matchesSearch && matchesCategory;
+    return !word.archived && matchesSearch && matchesCategory;
   });
 
   function openAdd() {
     setEditingId(null);
     setForm(emptyForm);
-    onOpenModal('add');
+    onOpenModal("add");
   }
 
   function editWord(word: Word) {
@@ -110,17 +104,17 @@ export default function Dictionary({
       folder: word.folder,
       conjugation: word.conjugation,
       grammarNote: word.grammarNote,
-      category: word.category
+      category: word.category,
     });
 
-    onOpenModal('add');
+    onOpenModal("add");
   }
 
   function closeModal() {
     setForm(emptyForm);
     setEditingId(null);
-    setImportText('');
-    setImportCategory('');
+    setImportText("");
+    setImportCategory("");
     setResult(null);
     onCloseModal();
   }
@@ -135,22 +129,20 @@ export default function Dictionary({
       polish: form.polish.trim(),
       russian: form.russian.trim(),
       example: form.example.trim(),
-      category: form.category.trim() || 'Без категории'
+      category: form.category.trim() || "Без категории",
     });
 
     if (editingId) {
       onChange(
-        words.map(word =>
-          word.id === editingId
-            ? { ...word, ...input }
-            : word
-        )
+        words.map((word) =>
+          word.id === editingId ? { ...word, ...input } : word,
+        ),
       );
 
-      setMessage('Слово обновлено');
+      setMessage("Слово обновлено");
     } else {
       onChange([createWord(input), ...words]);
-      setMessage('Слово добавлено');
+      setMessage("Слово добавлено");
     }
 
     closeModal();
@@ -158,11 +150,9 @@ export default function Dictionary({
 
   function deleteWord(word: Word) {
     if (window.confirm(`Удалить «${word.polish}»?`)) {
-      onChange(
-        words.filter(item => item.id !== word.id)
-      );
+      onChange(words.filter((item) => item.id !== word.id));
 
-      setMessage('Слово удалено');
+      setMessage("Слово удалено");
     }
   }
 
@@ -171,13 +161,13 @@ export default function Dictionary({
       const imported = await importWordsFromFile(
         file,
         words,
-        importCategory.trim() || 'Импортированные'
+        importCategory.trim() || "Импортированные",
       );
 
       setResult(imported);
-      setMessage('');
+      setMessage("");
     } catch {
-      setMessage('Не удалось прочитать файл');
+      setMessage("Не удалось прочитать файл");
     }
   }
 
@@ -185,7 +175,7 @@ export default function Dictionary({
     const imported = importWords(
       importText,
       words,
-      importCategory.trim() || 'Импортированные'
+      importCategory.trim() || "Импортированные",
     );
 
     setResult(imported);
@@ -205,7 +195,7 @@ export default function Dictionary({
 
   function pronounce(text: string) {
     if (!speakPolish(text)) {
-      setMessage('Озвучка недоступна на этом устройстве');
+      setMessage("Озвучка недоступна на этом устройстве");
     }
   }
 
@@ -231,7 +221,7 @@ export default function Dictionary({
           {message}
           <button
             className="icon-button"
-            onClick={() => setMessage('')}
+            onClick={() => setMessage("")}
             aria-label="Закрыть сообщение"
           >
             <X size={18} />
@@ -241,7 +231,7 @@ export default function Dictionary({
 
       <button
         className="secondary-button full-width"
-        onClick={() => onOpenModal('import')}
+        onClick={() => onOpenModal("import")}
       >
         <FileUp size={20} />
         Импортировать слова
@@ -253,13 +243,13 @@ export default function Dictionary({
         <input
           placeholder="Найти слово..."
           value={search}
-          onChange={event => setSearch(event.target.value)}
+          onChange={(event) => setSearch(event.target.value)}
         />
 
         {search && (
           <button
             className="icon-button"
-            onClick={() => setSearch('')}
+            onClick={() => setSearch("")}
             aria-label="Очистить поиск"
           >
             <X size={18} />
@@ -268,104 +258,199 @@ export default function Dictionary({
       </div>
 
       <div className="dictionary-folders">
-        <button className="secondary-button" onClick={()=>{setFolder('');setCategory('');setShowAll(!showAll);}}>{showAll ? 'Показать папки' : 'Все слова'}</button>
-        {!showAll && !folder && !query && folders.map(f=><button key={f} className="folder-button" onClick={()=>{setFolder(f);setCategory('');}}><BookOpen size={20}/><strong>{f}</strong><span>{words.filter(w=>folderOf(w.category,w.folder)===f).length}</span></button>)}
-        {folder && <><button className="secondary-button" onClick={()=>{setFolder('');setCategory('');}}>← Все папки</button><h3>{folder}</h3>{categories.filter(c=>words.some(w=>w.category===c && folderOf(w.category,w.folder)===folder)).map(c=><button key={c} className={`folder-button ${category===c?'selected':''}`} onClick={()=>setCategory(category===c?'':c)}><strong>{c}</strong><span>{words.filter(w=>w.category===c && folderOf(w.category,w.folder)===folder).length}</span></button>)}</>}
-        {category && <div className="form"><input className="field" placeholder="Название папки для переноса категории" value={moveTo} onChange={e=>setMoveTo(e.target.value)}/><button className="secondary-button" disabled={!moveTo.trim()} onClick={()=>{const target=moveTo.trim();onChange(words.map(w=>w.category===category && folderOf(w.category,w.folder)===folder?{...w,folder:target}:w));setFolder(target);setMoveTo('');}}>Переместить категорию</button></div>}
+        <button
+          className="secondary-button"
+          onClick={() => {
+            setFolder("");
+            setCategory("");
+            setShowAll(!showAll);
+          }}
+        >
+          {showAll ? "Показать папки" : "Все слова"}
+        </button>
+        {!showAll &&
+          !folder &&
+          !query &&
+          folders.map((f) => (
+            <button
+              key={f}
+              className="folder-button"
+              onClick={() => {
+                setFolder(f);
+                setCategory("");
+              }}
+            >
+              <BookOpen size={20} />
+              <strong>{f}</strong>
+              <span>
+                {
+                  words.filter((w) => folderOf(w.category, w.folder) === f)
+                    .length
+                }
+              </span>
+            </button>
+          ))}
+        {folder && (
+          <>
+            <button
+              className="secondary-button"
+              onClick={() => {
+                setFolder("");
+                setCategory("");
+              }}
+            >
+              ← Все папки
+            </button>
+            <h3>{folder}</h3>
+            {categories
+              .filter((c) =>
+                words.some(
+                  (w) =>
+                    w.category === c &&
+                    folderOf(w.category, w.folder) === folder,
+                ),
+              )
+              .map((c) => (
+                <button
+                  key={c}
+                  className={`folder-button ${category === c ? "selected" : ""}`}
+                  onClick={() => setCategory(category === c ? "" : c)}
+                >
+                  <strong>{c}</strong>
+                  <span>
+                    {
+                      words.filter(
+                        (w) =>
+                          w.category === c &&
+                          folderOf(w.category, w.folder) === folder,
+                      ).length
+                    }
+                  </span>
+                </button>
+              ))}
+          </>
+        )}
+        {category && (
+          <div className="form">
+            <input
+              className="field"
+              placeholder="Название папки для переноса категории"
+              value={moveTo}
+              onChange={(e) => setMoveTo(e.target.value)}
+            />
+            <button
+              className="secondary-button"
+              disabled={!moveTo.trim()}
+              onClick={() => {
+                const target = moveTo.trim();
+                onChange(
+                  words.map((w) =>
+                    w.category === category &&
+                    folderOf(w.category, w.folder) === folder
+                      ? { ...w, folder: target }
+                      : w,
+                  ),
+                );
+                setFolder(target);
+                setMoveTo("");
+              }}
+            >
+              Переместить категорию
+            </button>
+          </div>
+        )}
       </div>
-      {(showAll || category || query) && <>
-      <p className="result-count">
-        Найдено: {filteredWords.length}
-      </p>
+      {(showAll || category || query) && (
+        <>
+          <p className="result-count">Найдено: {filteredWords.length}</p>
 
-      <div className="word-list">
-        {filteredWords.map(word => (
-          <article className="word-card" key={word.id}>
-            <div className="word-header">
-              <div className="word-text">
-                <h3>{word.polish}</h3>
-                <p>{word.russian}</p>
-              </div>
+          <div className="word-list">
+            {filteredWords.map((word) => (
+              <article className="word-card" key={word.id}>
+                <div className="word-header">
+                  <div className="word-text">
+                    <h3>{word.polish}</h3>
+                    <p>{word.russian}</p>
+                  </div>
 
-              <button
-                className="icon-button speech-button"
-                onClick={() => pronounce(word.polish)}
-                aria-label="Произношение"
-              >
-                <Volume2 size={22} />
-              </button>
-            </div>
+                  <button
+                    className="icon-button speech-button"
+                    onClick={() => pronounce(word.polish)}
+                    aria-label="Произношение"
+                  >
+                    <Volume2 size={22} />
+                  </button>
+                </div>
 
-            {(word.conjugation || word.grammarNote) && <details><summary>Грамматические формы</summary><WordDetails word={word}/></details>}
-            {word.example && (
-              <p className="word-example">
-                {word.example}
+                {(word.conjugation || word.grammarNote) && (
+                  <details>
+                    <summary>Грамматические формы</summary>
+                    <WordDetails word={word} />
+                  </details>
+                )}
+                {word.example && <p className="word-example">{word.example}</p>}
+
+                <div className="word-meta">
+                  <span className="category-tag">{word.category}</span>
+
+                  <span className={`word-status ${getWordStatus(word)}`}>
+                    {statusLabels[getWordStatus(word)]}
+                  </span>
+                </div>
+
+                <div className="word-actions">
+                  <button onClick={() => editWord(word)}>
+                    <Pencil size={16} />
+                    Изменить
+                  </button>
+
+                  <button
+                    className="danger-text"
+                    onClick={() => deleteWord(word)}
+                  >
+                    <Trash2 size={16} />
+                    Удалить
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {filteredWords.length === 0 && (
+            <div className="empty-state">
+              <BookOpen size={42} />
+              <h3>
+                {words.length === 0
+                  ? "Твой словарь пока пуст"
+                  : "Ничего не найдено"}
+              </h3>
+              <p>
+                {words.length === 0
+                  ? "Добавь первое слово или загрузи готовый список."
+                  : "Попробуй изменить поиск или категорию."}
               </p>
-            )}
-
-            <div className="word-meta">
-              <span className="category-tag">
-                {word.category}
-              </span>
-
-              <span className={`word-status ${getWordStatus(word)}`}>
-                {statusLabels[getWordStatus(word)]}
-              </span>
             </div>
-
-            <div className="word-actions">
-              <button onClick={() => editWord(word)}>
-                <Pencil size={16} />
-                Изменить
-              </button>
-
-              <button
-                className="danger-text"
-                onClick={() => deleteWord(word)}
-              >
-                <Trash2 size={16} />
-                Удалить
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      {filteredWords.length === 0 && (
-        <div className="empty-state">
-          <BookOpen size={42} />
-          <h3>
-            {words.length === 0
-              ? 'Твой словарь пока пуст'
-              : 'Ничего не найдено'}
-          </h3>
-          <p>
-            {words.length === 0
-              ? 'Добавь первое слово или загрузи готовый список.'
-              : 'Попробуй изменить поиск или категорию.'}
-          </p>
-        </div>
+          )}
+        </>
       )}
-
-      </>}
       {modal && (
         <div className="modal-overlay" onClick={closeModal}>
           <section
             className="modal"
             role="dialog"
             aria-modal="true"
-            aria-label={modal === 'add' ? 'Слово' : 'Импорт слов'}
-            onClick={event => event.stopPropagation()}
+            aria-label={modal === "add" ? "Слово" : "Импорт слов"}
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="modal-handle" />
 
             <div className="section-heading">
               <h2>
-                {modal === 'add'
+                {modal === "add"
                   ? editingId
-                    ? 'Редактировать'
-                    : 'Новое слово'
-                  : 'Импорт слов'}
+                    ? "Редактировать"
+                    : "Новое слово"
+                  : "Импорт слов"}
               </h2>
 
               <button
@@ -377,10 +462,10 @@ export default function Dictionary({
               </button>
             </div>
 
-            {modal === 'add' && (
+            {modal === "add" && (
               <form
                 className="form"
-                onSubmit={event => {
+                onSubmit={(event) => {
                   event.preventDefault();
                   saveWord();
                 }}
@@ -393,10 +478,10 @@ export default function Dictionary({
                     value={form.polish}
                     lang="pl"
                     required
-                    onChange={event =>
+                    onChange={(event) =>
                       setForm({
                         ...form,
-                        polish: event.target.value
+                        polish: event.target.value,
                       })
                     }
                   />
@@ -409,10 +494,10 @@ export default function Dictionary({
                     placeholder="Обычно"
                     value={form.russian}
                     required
-                    onChange={event =>
+                    onChange={(event) =>
                       setForm({
                         ...form,
-                        russian: event.target.value
+                        russian: event.target.value,
                       })
                     }
                   />
@@ -426,10 +511,10 @@ export default function Dictionary({
                     value={form.example}
                     lang="pl"
                     rows={3}
-                    onChange={event =>
+                    onChange={(event) =>
                       setForm({
                         ...form,
-                        example: event.target.value
+                        example: event.target.value,
                       })
                     }
                   />
@@ -442,35 +527,84 @@ export default function Dictionary({
                     list="categories"
                     placeholder="Глаголы, урок 1..."
                     value={form.category}
-                    onChange={event =>
+                    onChange={(event) =>
                       setForm({
                         ...form,
-                        category: event.target.value
+                        category: event.target.value,
                       })
                     }
                   />
-
                   <datalist id="categories">
-                    {categories.map(item => (
+                    {categories.map((item) => (
                       <option key={item} value={item} />
                     ))}
                   </datalist>
                 </label>
 
-                <label>Папка (необязательно)<input className="field" value={form.folder ?? ''} onChange={e=>setForm({...form,folder:e.target.value})}/></label>
-                <details open={!!form.conjugation}><summary>Спряжение глагола</summary><div className="form">{persons.map(p=><label key={p}>{p}<input className="field" lang="pl" value={form.conjugation?.[p] ?? ''} onChange={e=>{const forms={...Object.fromEntries(persons.map(k=>[k,''])),...form.conjugation,[p]:e.target.value} as Conjugation;setForm({...form,conjugation:Object.values(forms).some(Boolean)?forms:undefined});}}/></label>)}</div></details>
-                <label>Грамматические сведения (род, склонение, формы)<textarea className="field" value={form.grammarNote ?? ''} onChange={e=>setForm({...form,grammarNote:e.target.value})}/></label>
+                <label>
+                  Папка (необязательно)
+                  <input
+                    className="field"
+                    value={form.folder ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, folder: e.target.value })
+                    }
+                  />
+                </label>
+                <details open={!!form.conjugation}>
+                  <summary>Спряжение глагола</summary>
+                  <div className="form">
+                    {persons.map((p) => (
+                      <label key={p}>
+                        {p}
+                        <input
+                          className="field"
+                          lang="pl"
+                          value={form.conjugation?.[p] ?? ""}
+                          onChange={(e) => {
+                            const forms = {
+                              ...Object.fromEntries(
+                                persons.map((k) => [k, ""]),
+                              ),
+                              ...form.conjugation,
+                              [p]: e.target.value,
+                            } as Conjugation;
+                            setForm({
+                              ...form,
+                              conjugation: Object.values(forms).some(Boolean)
+                                ? forms
+                                : undefined,
+                            });
+                          }}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </details>
+                <label>
+                  Грамматические сведения (род, склонение, формы)
+                  <textarea
+                    className="field"
+                    value={form.grammarNote ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, grammarNote: e.target.value })
+                    }
+                  />
+                </label>
                 <button className="primary-button" type="submit">
                   Сохранить слово
                 </button>
               </form>
             )}
 
-            {modal === 'import' && (
+            {modal === "import" && (
               <div className="form">
                 <p className="muted">
-                  Загрузи файл CSV или TXT либо вставь
-                  готовый список слов. Для глаголов: слово;перевод;forms:шесть форм через запятую (ja, ty, on, my, wy, oni). Полный формат: слово;перевод;пример;категория;формы;грамматические сведения;папка.
+                  Загрузи файл CSV или TXT либо вставь готовый список слов. Для
+                  глаголов: слово;перевод;forms:шесть форм через запятую (ja,
+                  ty, on, my, wy, oni). Полный формат:
+                  слово;перевод;пример;категория;формы;грамматические
+                  сведения;папка.
                 </p>
 
                 <label>
@@ -479,7 +613,7 @@ export default function Dictionary({
                     className="field"
                     placeholder="Например, Польский A2"
                     value={importCategory}
-                    onChange={event => {
+                    onChange={(event) => {
                       setImportCategory(event.target.value);
                       setResult(null);
                     }}
@@ -494,14 +628,14 @@ export default function Dictionary({
                   <input
                     type="file"
                     accept=".csv,.txt,text/csv,text/plain"
-                    onChange={event => {
+                    onChange={(event) => {
                       const file = event.target.files?.[0];
 
                       if (file) {
                         void handleFile(file);
                       }
 
-                      event.target.value = '';
+                      event.target.value = "";
                     }}
                   />
                 </label>
@@ -512,8 +646,10 @@ export default function Dictionary({
                   className="field import-text"
                   rows={5}
                   value={importText}
-                  placeholder={'zazwyczaj;обычно\nwoleć;предпочитать\nchociaż;хотя'}
-                  onChange={event => {
+                  placeholder={
+                    "zazwyczaj;обычно\nwoleć;предпочитать\nchociaż;хотя"
+                  }
+                  onChange={(event) => {
                     setImportText(event.target.value);
                     setResult(null);
                   }}

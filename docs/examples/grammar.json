@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "example-czytac",
+      "title": "Пример",
+      "group": "Глаголы",
+      "rules": [
+        {
+          "title": "Форма ja",
+          "content": "Ja czytam."
+        }
+      ],
+      "exercises": []
+    }
+  ]
+}

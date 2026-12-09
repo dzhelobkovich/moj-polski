@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "polish": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "russian": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "example": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "grammarNote": {
+            "type": "string"
+          },
+          "conjugation": {
+            "type": "object",
+            "properties": {
+              "ja": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "ty": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "my": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "wy": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "oni": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "ja",
+              "ty",
+              "on",
+              "my",
+              "wy",
+              "oni"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "polish",
+          "russian",
+          "example",
+          "category"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "type": {
+                  "enum": [
+                    "fill_blank",
+                    "conjugation",
+                    "case",
+                    "correction",
+                    "transformation",
+                    "translation",
+                    "choice",
+                    "table"
+                  ]
+                },
+                "question": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "translation": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hint": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S"
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "hint",
+                      "answers"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "question",
+                "fields",
+                "explanation",
+                "tags"
+              ],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "fields": {
+                        "maxItems": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "group",
+          "rules",
+          "exercises"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "words"
+      ]
+    },
+    {
+      "required": [
+        "topics"
+      ]
+    }
+  ]
+}

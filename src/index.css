@@ -1,7 +1,6 @@
-
 :root {
-  font-family: -apple-system, BlinkMacSystemFont,
-    "SF Pro Display", "Segoe UI", sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
 
   color: #172338;
   background: #e8ecf3;
@@ -42,11 +41,17 @@ body {
   min-height: 100dvh;
 }
 
-h1, h2, h3, p {
+h1,
+h2,
+h3,
+p {
   margin: 0;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font-family: inherit;
   font-size: 16px;
 }
@@ -68,7 +73,9 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-input, textarea, select {
+input,
+textarea,
+select {
   min-width: 0;
   max-width: 100%;
 }

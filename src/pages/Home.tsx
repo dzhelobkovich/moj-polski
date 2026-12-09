@@ -1,4 +1,3 @@
-
 import {
   BookOpen,
   Clock,
@@ -7,16 +6,12 @@ import {
   Plus,
   FileUp,
   ArrowRight,
-  ChevronRight
-} from 'lucide-react';
+  ChevronRight,
+} from "lucide-react";
 
-import type { Word, Page } from '../types';
+import type { Word, Page } from "../types";
 
-import {
-  getDueWords,
-  isMastered,
-  getWordStatus
-} from '../utils/repetition';
+import { getDueWords, isMastered, getWordStatus } from "../utils/repetition";
 
 interface Props {
   words: Word[];
@@ -31,45 +26,37 @@ export default function Home({
   dailyGoal,
   onNavigate,
   onAdd,
-  onImport
+  onImport,
 }: Props) {
   const dueIds = new Set([
-    ...getDueWords(words, 'pl-ru').map(word => word.id),
-    ...getDueWords(words, 'ru-pl').map(word => word.id)
+    ...getDueWords(words, "pl-ru").map((word) => word.id),
+    ...getDueWords(words, "ru-pl").map((word) => word.id),
   ]);
 
   const mastered = words.filter(isMastered).length;
 
-  const newWords = words.filter(
-    word => getWordStatus(word) === 'new'
-  ).length;
+  const newWords = words.filter((word) => getWordStatus(word) === "new").length;
 
   const today = new Date();
   const todayStart = new Date(
     today.getFullYear(),
     today.getMonth(),
-    today.getDate()
+    today.getDate(),
   ).getTime();
 
-  const reviewedToday = words.filter(word =>
+  const reviewedToday = words.filter((word) =>
     Object.values(word.progress).some(
-      progress =>
-        progress.lastReviewed !== null &&
-        progress.lastReviewed >= todayStart
-    )
+      (progress) =>
+        progress.lastReviewed !== null && progress.lastReviewed >= todayStart,
+    ),
   ).length;
 
+  const progress = Math.min(100, Math.round((reviewedToday / dailyGoal) * 100));
 
-
-  const progress = Math.min(
-    100,
-    Math.round(reviewedToday / dailyGoal * 100)
-  );
-
-  const date = today.toLocaleDateString('ru-RU', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long'
+  const date = today.toLocaleDateString("ru-RU", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
   });
 
   return (
@@ -97,19 +84,14 @@ export default function Home({
             background: `conic-gradient(
               var(--primary) ${progress}%,
               #e9edf5 ${progress}%
-            )`
+            )`,
           }}
         >
-          <div className="progress-ring-inner">
-            {progress}%
-          </div>
+          <div className="progress-ring-inner">{progress}%</div>
         </div>
       </section>
 
-      <button
-        className="learn-card"
-        onClick={() => onNavigate('learn')}
-      >
+      <button className="learn-card" onClick={() => onNavigate("learn")}>
         <div className="learn-card-top">
           <span>ЕЖЕДНЕВНАЯ ПРАКТИКА</span>
           <Layers size={24} strokeWidth={1.7} />
@@ -120,7 +102,7 @@ export default function Home({
         <p>
           {dueIds.size > 0
             ? `${dueIds.size} слов готовы к изучению`
-            : 'Начни новую тренировку'}
+            : "Начни новую тренировку"}
         </p>
 
         <div className="learn-card-footer">
@@ -135,17 +117,14 @@ export default function Home({
 
           <button
             className="text-button"
-            onClick={() => onNavigate('dictionary')}
+            onClick={() => onNavigate("dictionary")}
           >
             Открыть
           </button>
         </div>
 
         <div className="grouped-list">
-          <button
-            className="list-row"
-            onClick={() => onNavigate('dictionary')}
-          >
+          <button className="list-row" onClick={() => onNavigate("dictionary")}>
             <div className="list-icon">
               <BookOpen size={20} />
             </div>
@@ -154,10 +133,7 @@ export default function Home({
 
             <strong>{words.length}</strong>
 
-            <ChevronRight
-              className="row-chevron"
-              size={17}
-            />
+            <ChevronRight className="row-chevron" size={17} />
           </button>
 
           <div className="list-row">
@@ -188,36 +164,24 @@ export default function Home({
         </div>
 
         <div className="grouped-list">
-          <button
-            className="list-row"
-            onClick={onAdd}
-          >
+          <button className="list-row" onClick={onAdd}>
             <div className="list-icon">
               <Plus size={20} />
             </div>
 
             <span>Добавить слово</span>
 
-            <ChevronRight
-              className="row-chevron"
-              size={17}
-            />
+            <ChevronRight className="row-chevron" size={17} />
           </button>
 
-          <button
-            className="list-row"
-            onClick={onImport}
-          >
+          <button className="list-row" onClick={onImport}>
             <div className="list-icon">
               <FileUp size={20} />
             </div>
 
             <span>Импортировать файл</span>
 
-            <ChevronRight
-              className="row-chevron"
-              size={17}
-            />
+            <ChevronRight className="row-chevron" size={17} />
           </button>
         </div>
       </section>
