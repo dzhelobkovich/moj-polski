@@ -1,5 +1,5 @@
 import { Download, Upload, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { AppData } from "../types";
 import { grammarCatalog } from "../grammarCatalog";
 import {
@@ -12,11 +12,15 @@ export default function Materials({
   data,
   onChange,
   onClose,
+  getBeforeChange,
 }: {
   data: AppData;
-  onChange: (d: AppData) => void;
+  onChange: (d: AppData) => Promise<boolean>;
+  getBeforeChange: () => AppData | undefined;
   onClose: () => void;
 }) {
+  const committing = useRef(false);
+  const [pending, setPending] = useState(false);
   const [tab, setTab] = useState("words");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -56,17 +60,24 @@ export default function Materials({
   const topics = catalog.filter(
     (t) => match(t.title + " " + t.group) && t.sources.some(status),
   );
-  function commit(next: AppData) {
+  async function commit(next: AppData) {
+    if (committing.current) return;
+    committing.current = true;
+    setPending(true);
+    setMessage("Сохранение…");
     try {
-      localStorage.setItem(
-        "moj-polski-before-material-change",
-        JSON.stringify(data),
-      );
-      onChange(next);
-      setMessage("Изменения сохранены.");
+      const saved = await onChange(next);
       setPreview(null);
+      setMessage(
+        saved
+          ? "Изменения сохранены на устройстве."
+          : "Изменения пока только в памяти. Скачай локальную копию и нажми «Обновить».",
+      );
     } catch (e) {
       setMessage(String(e));
+    } finally {
+      committing.current = false;
+      setPending(false);
     }
   }
   function toggle(id: string) {
@@ -270,6 +281,7 @@ export default function Materials({
                   {preview.exercises}
                 </p>
                 <button
+                  disabled={pending}
                   onClick={() =>
                     base === data
                       ? commit(preview.data)
@@ -344,7 +356,11 @@ export default function Materials({
                   ["archive", "Архивировать"],
                   ["restore", "Восстановить"],
                 ].map(([id, label]) => (
-                  <button key={id} onClick={() => action(id)}>
+                  <button
+                    key={id}
+                    disabled={pending}
+                    onClick={() => action(id)}
+                  >
                     {label}
                   </button>
                 ))}
@@ -413,11 +429,9 @@ export default function Materials({
       <button
         onClick={() => {
           try {
-            const saved = localStorage.getItem(
-              "moj-polski-before-material-change",
-            );
+            const saved = getBeforeChange();
             if (!saved) throw new Error("Нет локальной копии");
-            downloadJson("moj-polski-before-change.json", JSON.parse(saved));
+            downloadJson("moj-polski-before-change.json", saved);
           } catch (e) {
             setMessage(String(e));
           }

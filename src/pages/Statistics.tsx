@@ -7,7 +7,7 @@ import "../Statistics.css";
 interface Props {
   data: AppData;
   onGoalChange: (goal: number) => void;
-  onRestore: (data: AppData) => void;
+  onRestore: (data: AppData) => Promise<boolean>;
 }
 const modes: [LearningMode, string][] = [
   ["flashcards", "Карточки"],
@@ -26,6 +26,7 @@ function dayOffset(offset: number) {
   return date;
 }
 export default function Statistics({ data, onGoalChange, onRestore }: Props) {
+  const [restoring, setRestoring] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState<AppData | null>(null);
   const { words, reviews } = data;
@@ -266,11 +267,21 @@ export default function Statistics({ data, onGoalChange, onRestore }: Props) {
             </p>
             <button
               className="primary-button full-width"
-              onClick={() => {
+              disabled={restoring}
+              onClick={async () => {
                 if (window.confirm("Заменить текущий словарь и прогресс?")) {
-                  onRestore(pending);
-                  setPending(null);
-                  setMessage("Данные восстановлены.");
+                  setRestoring(true);
+                  try {
+                    const saved = await onRestore(pending);
+                    setPending(null);
+                    setMessage(
+                      saved
+                        ? "Данные восстановлены."
+                        : "Данные пока только в памяти. Скачай локальную копию и нажми «Обновить».",
+                    );
+                  } finally {
+                    setRestoring(false);
+                  }
                 }
               }}
             >

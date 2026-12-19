@@ -29,12 +29,17 @@ import "./App.css";
 function App({
   data,
   onDataChange,
+  getBeforeChange,
 }: {
   data: AppData;
-  onDataChange: (data: AppData) => void;
+  onDataChange: (
+    data: AppData | ((previous: AppData) => AppData),
+    preserveBefore?: boolean,
+  ) => Promise<boolean>;
+  getBeforeChange: () => AppData | undefined;
 }) {
   function setData(value: AppData | ((previous: AppData) => AppData)) {
-    onDataChange(typeof value === "function" ? value(data) : value);
+    return onDataChange(value);
   }
   const [materials, setMaterials] = useState(false);
   const [page, setPage] = useState<Page>("home");
@@ -127,7 +132,8 @@ function App({
         {materials ? (
           <Materials
             data={data}
-            onChange={setData}
+            onChange={(next) => onDataChange(next, true)}
+            getBeforeChange={getBeforeChange}
             onClose={() => setMaterials(false)}
           />
         ) : (
@@ -163,8 +169,11 @@ function App({
             {page === "grammar" && (
               <Grammar
                 data={data.grammar ?? emptyGrammar}
-                onChange={(grammar) =>
-                  setData((previous) => ({ ...previous, grammar }))
+                onChange={(grammar, preserveBefore) =>
+                  onDataChange(
+                    (previous) => ({ ...previous, grammar }),
+                    preserveBefore,
+                  )
                 }
               />
             )}
@@ -175,7 +184,7 @@ function App({
                 onGoalChange={(dailyGoal) =>
                   setData((previous) => ({ ...previous, dailyGoal }))
                 }
-                onRestore={setData}
+                onRestore={(next) => onDataChange(next, true)}
               />
             )}
           </>

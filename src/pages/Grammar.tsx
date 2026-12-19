@@ -35,8 +35,9 @@ export default function Grammar({
   onChange,
 }: {
   data: GrammarData;
-  onChange: (data: GrammarData) => void;
+  onChange: (data: GrammarData, preserveBefore?: boolean) => Promise<boolean>;
 }) {
+  const [importing, setImporting] = useState(false);
   const [view, setView] = useState<View>("home");
   const [group, setGroup] = useState("");
   const [topicId, setTopicId] = useState("");
@@ -630,14 +631,25 @@ export default function Grammar({
               </p>
               <button
                 className="primary-button"
-                onClick={() => {
+                disabled={importing}
+                onClick={async () => {
+                  setImporting(true);
                   try {
-                    onChange(importGrammar(text, data));
+                    const saved = await onChange(
+                      importGrammar(text, data),
+                      true,
+                    );
                     setPreview(null);
                     setText("");
-                    setMessage("Импорт завершен");
+                    setMessage(
+                      saved
+                        ? "Импорт завершен"
+                        : "Импорт пока только в памяти. Скачай локальную копию и нажми «Обновить».",
+                    );
                   } catch (e) {
                     setMessage(String(e));
+                  } finally {
+                    setImporting(false);
                   }
                 }}
               >

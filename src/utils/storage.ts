@@ -3,31 +3,6 @@ import { parseGrammar } from "../grammar";
 
 import type { AppData } from "../types";
 
-const STORAGE_KEY = "moj-polski-data-v1";
-
-export function loadData(): AppData {
-  const saved = localStorage.getItem(STORAGE_KEY);
-
-  if (!saved) {
-    return {
-      words: [],
-      reviews: [],
-    };
-  }
-
-  const data = JSON.parse(saved) as AppData;
-
-  if (!Array.isArray(data.words) || !Array.isArray(data.reviews)) {
-    throw new Error("Не удалось прочитать данные");
-  }
-
-  return migrateWords(data);
-}
-
-export function saveData(data: AppData): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
 export function exportBackup(data: AppData): void {
   const json = JSON.stringify(data, null, 2);
 
