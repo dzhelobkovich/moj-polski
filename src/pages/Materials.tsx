@@ -3,6 +3,10 @@ import { useState, useRef } from "react";
 import type { AppData } from "../types";
 import { grammarCatalog } from "../grammarCatalog";
 import {
+  deleteCatalogTopics,
+  topicDeleteSummary,
+} from "../utils/grammarManagement";
+import {
   context,
   downloadJson,
   prepareImport,
@@ -86,7 +90,20 @@ export default function Materials({
     );
   }
   function action(kind: string) {
-    if (!selected.length) return;
+    if (!selected.length || pending) return;
+    if (kind === "delete" && tab === "topics") {
+      const confirmed = window.confirm(
+        `Удалить выбранные темы (${selected.length}), включая архивные наборы? Будут удалены ${topicDeleteSummary(grammar, selected)}. Перед удалением будет сохранена локальная копия.`,
+      );
+      if (confirmed) {
+        void commit({
+          ...data,
+          grammar: deleteCatalogTopics(grammar, selected),
+        });
+        setSelected([]);
+      }
+      return;
+    }
     if (
       (kind === "rename" || kind === "move" || kind === "merge") &&
       !name.trim() &&
@@ -364,6 +381,15 @@ export default function Materials({
                     {label}
                   </button>
                 ))}
+                {tab === "topics" && (
+                  <button
+                    className="g-delete-material"
+                    disabled={pending}
+                    onClick={() => action("delete")}
+                  >
+                    Удалить темы
+                  </button>
+                )}
                 <button
                   onClick={() =>
                     downloadJson("moj-polski-materials.json", {

@@ -12,12 +12,25 @@ import {
   CheckCircle,
   XCircle,
   X,
+  Plus,
+  Trash2,
+  Pencil,
+  Upload,
 } from "lucide-react";
 import { correctField, importGrammar } from "../grammar";
 import type { GrammarData, Topic, Exercise } from "../grammar";
 import "../Grammar.css";
 import RuleContent from "./RuleContent";
-import { grammarCatalog, practiceTitle } from "../grammarCatalog";
+import { grammarCatalog, practiceTitle, hasPractice } from "../grammarCatalog";
+import {
+  createPractice,
+  updatePractice,
+  deletePractice,
+  deleteCatalogTopics,
+  topicDeleteSummary,
+} from "../utils/grammarManagement";
+import PracticeEditor from "./PracticeEditor";
+import type { PracticeEditMode } from "./PracticeEditor";
 type Item = { topic: Topic; exercise: Exercise };
 type View =
   | "home"
@@ -28,7 +41,8 @@ type View =
   | "errors"
   | "stats"
   | "rule"
-  | "edit";
+  | "edit"
+  | "practice-edit";
 const key = (i: Item) => i.topic.id + "\0" + i.exercise.id;
 export default function Grammar({
   data,
@@ -65,12 +79,24 @@ export default function Grammar({
   const [ruleIndex, setRuleIndex] = useState(-1);
   const [rulePreview, setRulePreview] = useState(false);
   const [ruleMenu, setRuleMenu] = useState(false);
-  const topic = data.topics.find((t) => t.id === topicId);
+  const [actions, setActions] = useState<
+    { scope: "topic" } | { scope: "practice"; id: string } | null
+  >(null);
+  const [editor, setEditor] = useState<{
+    mode: PracticeEditMode;
+    id?: string;
+  } | null>(null);
+  const [managing, setManaging] = useState(false);
+  const chosenTopic = data.topics.find((t) => t.id === topicId);
   const all = data.topics
     .filter((t) => !t.archived)
     .flatMap((t) => t.exercises.map((exercise) => ({ topic: t, exercise })));
   const catalog = grammarCatalog(data.topics.filter((t) => !t.archived));
   const entry = catalog.find((t) => t.id === catalogId);
+  const topic =
+    entry?.sources.find((t) => t.id === topicId) ??
+    entry?.sources[0] ??
+    chosenTopic;
   const sources = entry?.sources ?? (topic ? [topic] : []);
   const sourceIds = sources.map((t) => t.id);
   const topicItems = all.filter((i) => sourceIds.includes(i.topic.id));
@@ -78,13 +104,19 @@ export default function Grammar({
     [
       t.title,
       t.group,
-      ...t.sources.flatMap((s) => [s.title, ...s.rules.map((r) => r.title)]),
+      ...t.sources.flatMap((s) => [
+        s.title,
+        practiceTitle(s),
+        ...s.rules.map((r) => r.title),
+      ]),
     ]
       .join(" ")
       .toLocaleLowerCase()
       .includes(search.trim().toLocaleLowerCase()),
   );
   function openTopic(t: (typeof catalog)[number]) {
+    setMessage("");
+    setActions(null);
     setCatalogId(t.id);
     setGroup(t.group);
     setTopicId(t.sources.find((s) => s.rules.length)?.id ?? t.sources[0].id);
@@ -515,7 +547,8 @@ export default function Grammar({
                           />
                           {t.title}
                         </label>
-                        {sets.length > 1 && (
+                        {(sets.length > 1 ||
+                          sets.some((s) => s.practiceName)) && (
                           <div className="practice-subsets">
                             {sets.map((s) => (
                               <label className="g-check" key={s.id}>
@@ -699,7 +732,7 @@ export default function Grammar({
         </section>
         {data.topics.map((t) => (
           <section className="tip-card" key={t.id}>
-            <strong>{t.title}</strong>
+            <strong>{practiceTitle(t)}</strong>
             <p>
               {stats(t)} из {t.exercises.length} — последний ответ верный
             </p>
@@ -889,10 +922,121 @@ export default function Grammar({
       </div>
     );
   }
+  function editPractice(mode: PracticeEditMode, id?: string) {
+    setActions(null);
+    setMessage("");
+    setEditor({ mode, id });
+    setView("practice-edit");
+  }
+
+  async function saveManaged(next: GrammarData, success: string) {
+    setManaging(true);
+    try {
+      const saved = await onChange(next, true);
+      setMessage(
+        saved
+          ? success
+          : "Изменения пока только в памяти. Скачай локальную копию и нажми «Обновить».",
+      );
+      return saved;
+    } catch (e) {
+      setMessage(String(e));
+      throw e;
+    } finally {
+      setManaging(false);
+    }
+  }
+
+  async function removePractice(id: string) {
+    const target = sources.find((t) => t.id === id);
+    if (!target || managing) return;
+    if (
+      !window.confirm(
+        `Удалить практику «${practiceTitle(target)}»? Будут удалены ${target.exercises.length} заданий и их история ответов (${data.attempts.filter((a) => a.topicId === id).length}). Правила и остальные практики останутся. Перед удалением будет сохранена локальная копия.`,
+      )
+    )
+      return;
+    setActions(null);
+    try {
+      await saveManaged(deletePractice(data, id), "Практика удалена");
+    } catch {
+      // The visible status already reports the error.
+    }
+  }
+
+  async function removeTopic() {
+    if (!entry || managing) return;
+    if (
+      !window.confirm(
+        `Удалить тему «${entry.title}» целиком, включая архивные наборы? Будут удалены ${topicDeleteSummary(data, [entry.id])}. Перед удалением будет сохранена локальная копия.`,
+      )
+    )
+      return;
+    setActions(null);
+    setView("group");
+    try {
+      await saveManaged(deleteCatalogTopics(data, [entry.id]), "Тема удалена");
+    } catch {
+      // The visible status already reports the error.
+    }
+  }
+
+  if (view === "practice-edit" && entry && editor) {
+    const target = editor.id
+      ? sources.find((t) => t.id === editor.id)
+      : undefined;
+    if (editor.mode === "create" || target) {
+      return (
+        <PracticeEditor
+          key={editor.mode + (editor.id ?? "")}
+          mode={editor.mode}
+          initialName={target ? practiceTitle(target) : ""}
+          existing={target?.exercises ?? []}
+          onBack={() => {
+            setEditor(null);
+            setView("topic");
+            setTab("practice");
+          }}
+          onSave={(name, exercises) =>
+            saveManaged(
+              target
+                ? updatePractice(data, target.id, name, exercises)
+                : createPractice(data, entry, name, exercises),
+              editor.mode === "create"
+                ? "Практика создана"
+                : editor.mode === "append"
+                  ? "Задания добавлены"
+                  : "Название сохранено",
+            )
+          }
+        />
+      );
+    }
+  }
   if (view === "topic" && topic)
     return (
       <div className="page grammar-page">
-        {heading(entry?.title ?? topic.title)}
+        <div className="g-heading">
+          <button className="icon-button" aria-label="Назад" onClick={back}>
+            <ChevronLeft />
+          </button>
+          <h2>{entry?.title ?? topic.title}</h2>
+          {entry && (
+            <button
+              className="icon-button"
+              aria-label="Действия с темой"
+              disabled={managing}
+              onClick={() => setActions({ scope: "topic" })}
+            >
+              <Ellipsis />
+            </button>
+          )}
+        </div>
+        {message && (
+          <p className="g-management-message" role="status">
+            {message}
+          </p>
+        )}
         <p className="muted">
           {topicItems.filter((i) => latest.get(key(i))?.correct).length} из{" "}
           {topicItems.length} заданий выполнено верно при последней попытке
@@ -951,35 +1095,151 @@ export default function Grammar({
           </>
         ) : tab === "practice" ? (
           <>
-            <button
-              className="primary-button"
-              disabled={!topicItems.length}
-              onClick={() => setup(sourceIds)}
-            >
-              Вся практика · {topicItems.length}
-            </button>
-            {sources
-              .filter((t) => t.exercises.length)
-              .map((t) => (
-                <section className="tip-card" key={t.id}>
-                  <h3>{practiceTitle(t)}</h3>
-                  <p className="muted">
-                    {stats(t)} из {t.exercises.length} верно
-                  </p>
+            <div className="g-practice-heading">
+              <h3>Наборы заданий</h3>
+              <button
+                className="g-add-practice"
+                disabled={!entry || managing}
+                onClick={() => editPractice("create")}
+              >
+                <Plus size={18} /> Добавить
+              </button>
+            </div>
+            {topicItems.length > 0 && (
+              <button
+                className="primary-button"
+                onClick={() => setup(sourceIds)}
+              >
+                Вся практика · {topicItems.length}
+              </button>
+            )}
+            {sources.filter(hasPractice).map((t) => (
+              <section className="tip-card practice-set-card" key={t.id}>
+                <div className="practice-set-head">
+                  <div>
+                    <h3>{practiceTitle(t)}</h3>
+                    <p className="muted">
+                      {t.exercises.length} заданий · {stats(t)} верно
+                    </p>
+                  </div>
                   <button
-                    className="secondary-button"
-                    onClick={() => setup([t.id])}
+                    className="icon-button"
+                    aria-label={"Действия с практикой " + practiceTitle(t)}
+                    disabled={managing}
+                    onClick={() => setActions({ scope: "practice", id: t.id })}
                   >
-                    Начать практику
+                    <Ellipsis size={22} />
                   </button>
-                </section>
-              ))}
-            {!topicItems.length && (
-              <p className="g-empty">Упражнений пока нет.</p>
+                </div>
+                {t.exercises.length ? (
+                  <>
+                    <div className="g-track" aria-hidden="true">
+                      <div
+                        style={{
+                          width: `${(stats(t) / t.exercises.length) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <button
+                      className="g-practice-start"
+                      onClick={() => setup([t.id])}
+                    >
+                      Начать практику <ChevronRight size={19} />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    className="g-practice-start"
+                    onClick={() => editPractice("append", t.id)}
+                  >
+                    Добавить задания <Plus size={18} />
+                  </button>
+                )}
+              </section>
+            ))}
+            {!sources.some(hasPractice) && (
+              <p className="g-empty">Пока нет практик. Создай первый набор.</p>
             )}
           </>
         ) : (
           errorList(errors.filter((i) => sourceIds.includes(i.topic.id)))
+        )}
+        {actions && (
+          <div className="modal-overlay" onClick={() => setActions(null)}>
+            <section
+              className="modal g-actions-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label={
+                actions.scope === "topic"
+                  ? "Действия с темой"
+                  : "Действия с практикой"
+              }
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setActions(null);
+              }}
+            >
+              <div className="modal-handle" />
+              <div className="g-actions-head">
+                <h3>
+                  {actions.scope === "topic"
+                    ? entry?.title
+                    : practiceTitle(
+                        sources.find((t) => t.id === actions.id) ?? topic,
+                      )}
+                </h3>
+                <button
+                  className="icon-button"
+                  aria-label="Закрыть меню"
+                  onClick={() => setActions(null)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <div className="g-actions-list">
+                {actions.scope === "topic" ? (
+                  <>
+                    <button
+                      onClick={() => {
+                        setTab("practice");
+                        editPractice("create");
+                      }}
+                    >
+                      <Plus size={20} /> Новая практика
+                    </button>
+                    <button
+                      className="danger-text"
+                      onClick={() => void removeTopic()}
+                    >
+                      <Trash2 size={20} /> Удалить тему целиком
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button onClick={() => editPractice("rename", actions.id)}>
+                      <Pencil size={20} /> Переименовать
+                    </button>
+                    <button onClick={() => editPractice("append", actions.id)}>
+                      <Upload size={20} /> Добавить задания
+                    </button>
+                    <button
+                      className="danger-text"
+                      onClick={() => void removePractice(actions.id)}
+                    >
+                      <Trash2 size={20} /> Удалить практику
+                    </button>
+                  </>
+                )}
+              </div>
+              <button
+                className="secondary-button full-width"
+                onClick={() => setActions(null)}
+              >
+                Отмена
+              </button>
+            </section>
+          </div>
         )}
       </div>
     );
@@ -987,6 +1247,14 @@ export default function Grammar({
     return (
       <div className="page grammar-page">
         {heading(group)}
+        {message && (
+          <p className="g-management-message" role="status">
+            {message}
+          </p>
+        )}
+        {!catalog.some((t) => t.group === group) && (
+          <p className="g-empty">В этом разделе больше нет тем.</p>
+        )}
         <section className="g-list">
           {catalog
             .filter((t) => t.group === group)
@@ -1049,7 +1317,7 @@ export default function Grammar({
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
-      {data.topics.length ? (
+      {catalog.length ? (
         <section className={search.trim() ? "g-list" : "g-category-grid"}>
           {search.trim()
             ? visibleCatalog.map((t) => (

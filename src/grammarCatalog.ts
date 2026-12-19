@@ -13,10 +13,16 @@ const aliases: Record<string, string> = {
   "koniugacja-2-practice-level-3": "koniugacja-2",
   "lekcja8-extra-verbs": "koniugacja-2",
 };
+export const catalogKeyOf = (source: Topic) =>
+  source.catalogKey ?? aliases[source.id] ?? source.id;
+
+export const hasPractice = (source: Topic) =>
+  source.exercises.length > 0 || !!source.practiceName;
+
 export function grammarCatalog(topics: Topic[]): CatalogTopic[] {
   const result = new Map<string, CatalogTopic>();
   for (const source of topics) {
-    const id = source.catalogKey ?? aliases[source.id] ?? source.id;
+    const id = catalogKeyOf(source);
     let entry = result.get(id);
     if (!entry) {
       entry = {
@@ -37,6 +43,7 @@ export function grammarCatalog(topics: Topic[]): CatalogTopic[] {
 }
 export function practiceTitle(t: Topic): string {
   return (
+    t.practiceName ??
     (
       {
         "koniugacja-2-practice-level-1": "A1 · Формы и чередования",
@@ -44,6 +51,7 @@ export function practiceTitle(t: Topic): string {
         "koniugacja-2-practice-level-3": "A2 · Сравнение II и III спряжений",
         "lekcja8-extra-verbs": "LEKCJA 8 · Дополнительная практика",
       } as Record<string, string>
-    )[t.id] ?? t.title
+    )[t.id] ??
+    t.title
   );
 }

@@ -850,3 +850,121 @@
 .grammar-page .g-feedback .g-answer-label {
   font-size: 12px;
 }
+
+/* Named practice sets and topic actions */
+.g-practice-heading,
+.practice-set-head,
+.g-actions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.g-practice-heading h3,
+.practice-set-head h3,
+.g-actions-head h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.g-add-practice {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.practice-set-head > div {
+  min-width: 0;
+  flex: 1;
+}
+.practice-set-card .icon-button,
+.g-actions-head .icon-button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--muted);
+}
+.g-practice-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 11px 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.g-actions-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.g-actions-list {
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.g-actions-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  text-align: left;
+  background: transparent;
+}
+.g-actions-list button + button {
+  border-top: 1px solid var(--border);
+}
+.g-actions-list .danger-text,
+.material-actions .g-delete-material {
+  color: var(--danger);
+}
+.g-management-message {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.grammar-page .practice-file {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 54px;
+  padding: 14px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.practice-file svg {
+  flex-shrink: 0;
+}
+.practice-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.practice-file:focus-within {
+  outline: 2px solid var(--primary);
+}
+.practice-file-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--success);
+  font-size: 14px;
+}

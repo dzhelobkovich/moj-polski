@@ -66,23 +66,11 @@
                 "pattern": "\\S"
               }
             },
-            "required": [
-              "ja",
-              "ty",
-              "on",
-              "my",
-              "wy",
-              "oni"
-            ],
+            "required": ["ja", "ty", "on", "my", "wy", "oni"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "polish",
-          "russian",
-          "example",
-          "category"
-        ],
+        "required": ["polish", "russian", "example", "category"],
         "additionalProperties": false
       }
     },
@@ -120,10 +108,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "title",
-                "content"
-              ],
+              "required": ["title", "content"],
               "additionalProperties": false
             }
           },
@@ -175,10 +160,7 @@
                         "minItems": 1
                       }
                     },
-                    "required": [
-                      "hint",
-                      "answers"
-                    ],
+                    "required": ["hint", "answers"],
                     "additionalProperties": false
                   },
                   "minItems": 1
@@ -211,9 +193,7 @@
               "allOf": [
                 {
                   "if": {
-                    "required": [
-                      "options"
-                    ]
+                    "required": ["options"]
                   },
                   "then": {
                     "properties": {
@@ -225,33 +205,41 @@
                 }
               ]
             }
+          },
+          "catalogKey": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "catalogTitle": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "catalogGroup": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "practiceName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           }
         },
-        "required": [
-          "id",
-          "title",
-          "group",
-          "rules",
-          "exercises"
-        ],
+        "required": ["id", "title", "group", "rules", "exercises"],
         "additionalProperties": false
       }
     }
   },
-  "required": [
-    "schemaVersion"
-  ],
+  "required": ["schemaVersion"],
   "additionalProperties": false,
   "anyOf": [
     {
-      "required": [
-        "words"
-      ]
+      "required": ["words"]
     },
     {
-      "required": [
-        "topics"
-      ]
+      "required": ["topics"]
     }
   ]
 }
