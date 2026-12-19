@@ -1,6 +1,7 @@
 import { createWord } from "../types";
 import type { AppData, WordInput } from "../types";
 import { importGrammar } from "../grammar";
+import { grammarCatalog, hasPractice, practiceTitle } from "../grammarCatalog";
 import { persons, normalizeWord } from "./wordDetails";
 export const canonical = (s: string) =>
   s.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
@@ -22,7 +23,7 @@ export function context(data: AppData) {
   return {
     schemaVersion: 1,
     instructions:
-      "Return a material package with schemaVersion: 1, words and/or topics. Use existing topic IDs to append. Never include progress or attempts. Use unique exercise IDs. Words require polish, russian, example, category; optional folder, grammarNote, conjugation (ja,ty,on,my,wy,oni). Avoid existing word pairs and exercise questions unless explicitly enriching missing example, grammarNote or conjugation. Existing values are never overwritten. See examples and supported exercise types.",
+      "Return a material package with schemaVersion: 1, words and/or topics. Use existing source IDs to append to an existing practice. For a NEW named practice inside an existing catalog topic, use a unique new source id, catalogKey equal to the exact catalog topic id, catalogTitle and catalogGroup matching that topic, practiceName as its desired name, rules: [], and exercises. Never include progress or attempts. Use unique exercise IDs. Words require polish, russian, example, category; optional folder, grammarNote, conjugation (ja,ty,on,my,wy,oni). Avoid existing word pairs and exercise questions unless explicitly enriching missing example, grammarNote or conjugation. Existing values are never overwritten. See examples and supported exercise types.",
     exerciseTypes: [
       "fill_blank",
       "conjugation",
@@ -34,6 +35,17 @@ export function context(data: AppData) {
       "table",
     ],
     words: data.words.map(({ progress, createdAt, ...w }) => w),
+    catalog: grammarCatalog(data.grammar?.topics ?? []).map((topic) => ({
+      id: topic.id,
+      title: topic.title,
+      group: topic.group,
+      sources: topic.sources.map((source) => ({
+        id: source.id,
+        practiceName: hasPractice(source) ? practiceTitle(source) : undefined,
+        exerciseCount: source.exercises.length,
+        archived: !!source.archived,
+      })),
+    })),
     topics: data.grammar?.topics ?? [],
     example: {
       schemaVersion: 1,
@@ -51,6 +63,17 @@ export function context(data: AppData) {
           title: "Пример",
           group: "Глаголы",
           rules: [{ title: "Правило", content: "Текст" }],
+          exercises: [],
+        },
+        {
+          id: "example-practice-sentences",
+          title: "Глаголы в предложениях",
+          group: "Глаголы",
+          catalogKey: "example-topic",
+          catalogTitle: "Пример",
+          catalogGroup: "Глаголы",
+          practiceName: "Глаголы в предложениях",
+          rules: [],
           exercises: [
             {
               id: "example-1",

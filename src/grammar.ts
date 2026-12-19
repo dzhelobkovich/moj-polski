@@ -27,6 +27,7 @@ export interface Topic {
   catalogKey?: string;
   catalogTitle?: string;
   catalogGroup?: string;
+  practiceName?: string;
   id: string;
   title: string;
   group: string;
@@ -91,6 +92,9 @@ function validTopic(x: unknown): x is Topic {
     nonempty(x.id) &&
     nonempty(x.title) &&
     nonempty(x.group) &&
+    ["catalogKey", "catalogTitle", "catalogGroup", "practiceName"].every(
+      (key) => x[key] === undefined || nonempty(x[key]),
+    ) &&
     Array.isArray(x.rules) &&
     x.rules.every((r) => obj(r) && nonempty(r.title) && str(r.content)) &&
     Array.isArray(x.exercises) &&
@@ -141,20 +145,14 @@ export function importGrammar(text: string, current: GrammarData): GrammarData {
         group: t.group,
         rules: t.rules,
         exercises: t.exercises,
+        ...(t.catalogKey ? { catalogKey: t.catalogKey } : {}),
+        ...(t.catalogTitle ? { catalogTitle: t.catalogTitle } : {}),
+        ...(t.catalogGroup ? { catalogGroup: t.catalogGroup } : {}),
+        ...(t.practiceName ? { practiceName: t.practiceName } : {}),
       });
     else {
       const old = topics[i];
-      const exercises = [...old.exercises];
-      for (const e of t.exercises) {
-        const j = exercises.findIndex((a) => a.id === e.id);
-        if (j < 0) exercises.push(e);
-        else if (JSON.stringify(exercises[j]) !== JSON.stringify(e))
-          throw new Error(
-            "ID упражнения уже занят: " +
-              e.id +
-              ". Для измененного задания используй новый ID.",
-          );
-      }
+      const exercises = mergeExercises(old.exercises, t.exercises);
       topics[i] = {
         ...old,
         title: old.title,
@@ -174,6 +172,65 @@ export function importGrammar(text: string, current: GrammarData): GrammarData {
   }
   return { ...current, topics };
 }
+// A cloud JSONB round trip may reorder object keys, without changing content.
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item) =>
+    item && typeof item === "object" && !Array.isArray(item)
+      ? Object.fromEntries(
+          Object.keys(item)
+            .sort()
+            .map((key) => [key, item[key]]),
+        )
+      : item,
+  );
+}
+
+export function mergeExercises(
+  existing: Exercise[],
+  incoming: Exercise[],
+): Exercise[] {
+  const result = [...existing];
+  const byId = new Map(existing.map((exercise) => [exercise.id, exercise]));
+  for (const exercise of incoming) {
+    const old = byId.get(exercise.id);
+    if (!old) {
+      result.push(exercise);
+      byId.set(exercise.id, exercise);
+    } else if (stableJson(old) !== stableJson(exercise)) {
+      throw new Error(
+        "ID упражнения уже занят: " +
+          exercise.id +
+          ". Для нового варианта используй другой ID.",
+      );
+    }
+  }
+  return result;
+}
+
+export function parsePracticeFile(text: string): Exercise[] {
+  const value: unknown = JSON.parse(text);
+  if (!obj(value) || value.schemaVersion !== 1) {
+    throw new Error("Нужен JSON с schemaVersion: 1");
+  }
+  let exercises: unknown[];
+  if (Array.isArray(value.exercises)) {
+    exercises = value.exercises;
+  } else if (Array.isArray(value.topics) && value.topics.every(validTopic)) {
+    exercises = value.topics.flatMap((topic) => topic.exercises);
+  } else {
+    throw new Error("Нужен массив exercises или стандартный файл topics");
+  }
+  if (!exercises.length || !exercises.every(validExercise)) {
+    throw new Error("В файле нет корректных упражнений");
+  }
+  if (
+    new Set(exercises.map((exercise) => exercise.id)).size !== exercises.length
+  ) {
+    throw new Error("ID упражнений в одном наборе должны быть уникальными");
+  }
+  return exercises;
+}
+
 export const normalizeGrammar = (s: string) =>
   s
     .normalize("NFC")

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "example-conjugation",
+      "title": "Спряжение глаголов",
+      "group": "Глаголы",
+      "rules": [
+        {
+          "title": "Czas teraźniejszy",
+          "content": "Форма глагола зависит от лица."
+        }
+      ],
+      "exercises": []
+    },
+    {
+      "id": "example-conjugation-forms",
+      "title": "Формы глагола",
+      "group": "Глаголы",
+      "catalogKey": "example-conjugation",
+      "catalogTitle": "Спряжение глаголов",
+      "catalogGroup": "Глаголы",
+      "practiceName": "Формы глагола",
+      "rules": [],
+      "exercises": [
+        {
+          "id": "forms-1",
+          "type": "conjugation",
+          "question": "czytać",
+          "fields": [
+            { "hint": "ja", "answers": ["czytam"] },
+            { "hint": "ty", "answers": ["czytasz"] }
+          ],
+          "explanation": "Ja czytam, ty czytasz.",
+          "tags": ["conjugation"]
+        }
+      ]
+    },
+    {
+      "id": "example-conjugation-sentences",
+      "title": "Глаголы в предложениях",
+      "group": "Глаголы",
+      "catalogKey": "example-conjugation",
+      "catalogTitle": "Спряжение глаголов",
+      "catalogGroup": "Глаголы",
+      "practiceName": "Глаголы в предложениях",
+      "rules": [],
+      "exercises": [
+        {
+          "id": "sentences-1",
+          "type": "fill_blank",
+          "question": "Oni ___ książki.",
+          "fields": [{ "hint": "czytać", "answers": ["czytają"] }],
+          "explanation": "Oni czytają.",
+          "tags": ["conjugation"]
+        }
+      ]
+    }
+  ]
+}
